@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>measy — Admin</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Plus Jakarta Sans',sans-serif; background:#F9F9F9; color:#111; min-height:100vh; }
+
+/* LOGIN */
+#login-screen {
+  display:flex; align-items:center; justify-content:center;
+  min-height:100vh; background:#F9F9F9;
+}
+.login-card {
+  background:#fff; border-radius:24px; padding:48px 40px;
+  width:90%; max-width:380px; text-align:center;
+  border:0.5px solid rgba(0,0,0,0.08);
+  box-shadow:0 8px 40px rgba(0,0,0,0.06);
+}
+.login-logo {
+  width:48px; height:48px; margin:0 auto 20px;
+}
+
+/* ADMIN LAYOUT */
+#admin-screen { display:none; }
+
+.topbar {
+  background:#fff; border-bottom:0.5px solid rgba(0,0,0,0.08);
+  padding:0 32px; height:60px;
+  display:flex; align-items:center; justify-content:space-between;
+  position:sticky; top:0; z-index:100;
+}
+.topbar-logo { display:flex; align-items:center; gap:8px; }
+.topbar-word { font-size:18px; font-weight:700; color:#111; letter-spacing:-0.02em; }
+.topbar-badge { font-size:10px; font-weight:600; letter-spacing:0.15em; text-transform:uppercase; color:#5B5FEF; background:#EEEFFE; padding:3px 10px; border-radius:100px; }
+
+.admin-body { max-width:960px; margin:0 auto; padding:40px 24px; }
+
+/* TABS */
+.tabs { display:flex; gap:8px; margin-bottom:32px; border-bottom:0.5px solid rgba(0,0,0,0.08); padding-bottom:0; }
+.tab { font-size:14px; font-weight:500; color:#999; padding:12px 20px; cursor:pointer; border-bottom:2px solid transparent; transition:all 0.2s; }
+.tab.active { color:#5B5FEF; border-bottom-color:#5B5FEF; }
+.tab:hover { color:#111; }
+
+/* PANELS */
+.panel { display:none; }
+.panel.active { display:block; }
+
+/* CARDS */
+.card { background:#fff; border-radius:16px; border:0.5px solid rgba(0,0,0,0.08); padding:28px 32px; margin-bottom:20px; }
+.card-title { font-size:16px; font-weight:700; color:#111; margin-bottom:20px; }
+
+/* FORM */
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.form-full { grid-column:1/-1; }
+.form-group { display:flex; flex-direction:column; gap:6px; }
+.form-label { font-size:12px; font-weight:600; color:#555; letter-spacing:0.04em; }
+.form-input {
+  padding:12px 16px; border:1.5px solid #EDEAE4; border-radius:10px;
+  font-size:14px; font-family:'Plus Jakarta Sans',sans-serif;
+  outline:none; transition:border 0.2s; color:#111;
+}
+.form-input:focus { border-color:#5B5FEF; }
+.form-select {
+  padding:12px 16px; border:1.5px solid #EDEAE4; border-radius:10px;
+  font-size:14px; font-family:'Plus Jakarta Sans',sans-serif;
+  outline:none; background:#fff; color:#111; cursor:pointer;
+}
+
+/* BUTTONS */
+.btn-primary {
+  background:#5B5FEF; color:#fff; border:none;
+  padding:12px 24px; border-radius:10px;
+  font-size:14px; font-weight:600; font-family:'Plus Jakarta Sans',sans-serif;
+  cursor:pointer; transition:opacity 0.2s;
+}
+.btn-primary:hover { opacity:0.85; }
+.btn-primary:disabled { opacity:0.5; cursor:not-allowed; }
+.btn-secondary {
+  background:#F0F0F0; color:#555; border:none;
+  padding:10px 18px; border-radius:10px;
+  font-size:13px; font-weight:500; font-family:'Plus Jakarta Sans',sans-serif;
+  cursor:pointer;
+}
+.btn-danger {
+  background:#FFF0F0; color:#E05252; border:none;
+  padding:8px 14px; border-radius:8px;
+  font-size:12px; font-weight:600; font-family:'Plus Jakarta Sans',sans-serif;
+  cursor:pointer;
+}
+
+/* ALERTS */
+.alert { padding:12px 16px; border-radius:10px; font-size:13px; margin-bottom:16px; display:none; }
+.alert-success { background:#F0FDF4; color:#16A34A; border:1px solid #BBF7D0; }
+.alert-error { background:#FFF0F0; color:#E05252; border:1px solid #FECACA; }
+
+/* CLIENTS LIST */
+.client-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 0; border-bottom:0.5px solid rgba(0,0,0,0.06);
+  gap:16px; flex-wrap:wrap;
+}
+.client-row:last-child { border-bottom:none; }
+.client-info { flex:1; }
+.client-name { font-size:14px; font-weight:600; color:#111; }
+.client-meta { font-size:12px; color:#999; margin-top:2px; }
+.client-badge { font-size:11px; font-weight:500; background:#EEEFFE; color:#5B5FEF; padding:3px 10px; border-radius:100px; }
+
+/* RAPPORT SECTION */
+.rapport-section { margin-bottom:24px; }
+.rapport-section-title { font-size:13px; font-weight:700; color:#5B5FEF; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid #EEEFFE; }
+.dynamic-rows { display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
+.dynamic-row { display:grid; gap:10px; }
+.btn-add-row { background:none; border:1.5px dashed #EDEAE4; color:#999; padding:10px; border-radius:10px; font-size:13px; font-family:'Plus Jakarta Sans',sans-serif; cursor:pointer; width:100%; transition:all 0.2s; }
+.btn-add-row:hover { border-color:#5B5FEF; color:#5B5FEF; }
+.btn-remove { background:none; border:none; color:#E05252; cursor:pointer; font-size:18px; padding:0 4px; line-height:1; }
+
+@media(max-width:600px) {
+  .form-grid { grid-template-columns:1fr; }
+  .admin-body { padding:20px 16px; }
+  .topbar { padding:0 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <svg class="login-logo" viewBox="0 0 36 36" fill="none">
+      <rect width="36" height="36" rx="9" fill="#5B5FEF"/>
+      <path d="M9 23 L13 13 L18 20 L23 13 L27 23" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="27" cy="23" r="2" fill="#00C9A7"/>
+    </svg>
+    <div style="font-size:10px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#5B5FEF;margin-bottom:8px;">measy</div>
+    <h2 style="font-size:22px;font-weight:700;color:#111;margin-bottom:6px;">Panneau admin</h2>
+    <p style="font-size:13px;color:#999;margin-bottom:28px;font-weight:300;">Accès réservé à l'équipe measy.</p>
+    <input id="admin-pwd" type="password" placeholder="Mot de passe admin" style="width:100%;padding:14px 18px;border:1.5px solid #EDEAE4;border-radius:12px;font-size:15px;font-family:'Plus Jakarta Sans',sans-serif;outline:none;margin-bottom:12px;" onfocus="this.style.borderColor='#5B5FEF'" onblur="this.style.borderColor='#EDEAE4'" onkeydown="if(event.key==='Enter')checkAdmin()">
+    <div id="admin-error" style="display:none;font-size:12px;color:#E05252;margin-bottom:10px;">Mot de passe incorrect.</div>
+    <button onclick="checkAdmin()" style="width:100%;padding:14px;background:#5B5FEF;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;border-radius:12px;border:none;cursor:pointer;">Accéder →</button>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin-screen">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+        <rect width="36" height="36" rx="9" fill="#5B5FEF"/>
+        <path d="M9 23 L13 13 L18 20 L23 13 L27 23" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="27" cy="23" r="2" fill="#00C9A7"/>
+      </svg>
+      <span class="topbar-word">measy</span>
+      <span class="topbar-badge">Admin</span>
+    </div>
+    <button onclick="document.getElementById('login-screen').style.display='flex';document.getElementById('admin-screen').style.display='none';" class="btn-secondary">Déconnexion</button>
+  </div>
+
+  <div class="admin-body">
+
+    <div class="tabs">
+      <div class="tab active" onclick="showTab('clients')">👥 Clients</div>
+      <div class="tab" onclick="showTab('nouveau-client')">➕ Nouveau client</div>
+      <div class="tab" onclick="showTab('rapport')">📊 Ajouter un rapport</div>
+    </div>
+
+    <!-- PANEL CLIENTS -->
+    <div class="panel active" id="panel-clients">
+      <div class="card">
+        <div class="card-title">Liste des clients</div>
+        <div id="clients-list">
+          <div style="text-align:center;padding:40px;color:#999;font-size:14px;">Chargement...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL NOUVEAU CLIENT -->
+    <div class="panel" id="panel-nouveau-client">
+      <div class="card">
+        <div class="card-title">Créer un nouveau client</div>
+        <div id="alert-new-client" class="alert"></div>
+        <div class="form-grid">
+          <div class="form-group form-full">
+            <label class="form-label">Nom du restaurant</label>
+            <input id="new-restaurant" class="form-input" type="text" placeholder="Ex: Pizza Roma Grenoble">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nom d'utilisateur</label>
+            <input id="new-username" class="form-input" type="text" placeholder="Ex: pizzaroma">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mot de passe</label>
+            <input id="new-password" class="form-input" type="text" placeholder="Ex: PizzaRoma2026!">
+          </div>
+          <div class="form-group form-full">
+            <label class="form-label">Période du rapport</label>
+            <input id="new-periode" class="form-input" type="text" placeholder="Ex: 01 jan → 28 fév 2026">
+          </div>
+        </div>
+        <div style="margin-top:20px;">
+          <button id="btn-create-client" class="btn-primary" onclick="createClient()">Créer le client →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL RAPPORT -->
+    <div class="panel" id="panel-rapport">
+
+      <!-- STEP 1: Upload PDF -->
+      <div class="card" id="step-upload">
+        <div class="card-title">📄 Étape 1 — Sélectionner le client et uploader le PDF</div>
+        <div id="alert-rapport" class="alert"></div>
+
+        <div class="form-grid">
+          <div class="form-group form-full">
+            <label class="form-label">Client</label>
+            <select id="rapport-client" class="form-select">
+              <option value="">Sélectionner un client...</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <label class="form-label" style="display:block;margin-bottom:8px;">Rapport PDF (export Excel)</label>
+          <div id="upload-zone" onclick="document.getElementById('pdf-input').click()" style="border:2px dashed #EDEAE4;border-radius:12px;padding:40px;text-align:center;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='#5B5FEF'" onmouseout="this.style.borderColor='#EDEAE4'">
+            <div style="font-size:32px;margin-bottom:10px;">📂</div>
+            <div style="font-size:14px;font-weight:600;color:#111;margin-bottom:4px;">Glissez votre PDF ici</div>
+            <div style="font-size:12px;color:#999;">ou cliquez pour sélectionner</div>
+            <div id="file-name" style="margin-top:12px;font-size:12px;color:#5B5FEF;font-weight:600;display:none;"></div>
+          </div>
+          <input id="pdf-input" type="file" accept=".pdf" style="display:none;" onchange="handleFileSelect(this)">
+        </div>
+
+        <div style="margin-top:20px;">
+          <button id="btn-extract" class="btn-primary" onclick="extractWithAI()" disabled>✨ Extraire avec l'IA →</button>
+          <span id="extract-status" style="font-size:13px;color:#999;margin-left:12px;display:none;"></span>
+        </div>
+      </div>
+
+      <!-- STEP 2: Review & Save -->
+      <div class="card" id="step-review" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <div class="card-title" style="margin-bottom:0;">✅ Étape 2 — Vérifier et enregistrer</div>
+          <button class="btn-secondary" onclick="document.getElementById('step-review').style.display='none';document.getElementById('step-upload').style.display='block';">← Recommencer</button>
+        </div>
+
+        <!-- KPIs -->
+        <div class="rapport-section">
+          <div class="rapport-section-title">Chiffres clés</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Période</label>
+              <input id="r-periode" class="form-input" type="text" placeholder="02 jan → 16 mars 2026">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Économies totales (€)</label>
+              <input id="r-eco-total" class="form-input" type="number" placeholder="462.04">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Économies / mois (€)</label>
+              <input id="r-eco-mois" class="form-input" type="number" placeholder="185">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Total payé (€)</label>
+              <input id="r-total-paye" class="form-input" type="number" placeholder="1850.76">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Surcoût (%)</label>
+              <input id="r-surcout" class="form-input" type="number" placeholder="25">
+            </div>
+          </div>
+        </div>
+
+        <!-- PRODUITS -->
+        <div class="rapport-section">
+          <div class="rapport-section-title">Économies produits</div>
+          <div id="produits-rows" class="dynamic-rows"></div>
+          <button class="btn-add-row" onclick="addProduitsRow()">+ Ajouter un produit</button>
+        </div>
+
+        <!-- ÉVOLUTION -->
+        <div class="rapport-section">
+          <div class="rapport-section-title">Évolution des prix</div>
+          <div id="evolution-rows" class="dynamic-rows"></div>
+          <button class="btn-add-row" onclick="addEvolutionRow()">+ Ajouter une évolution</button>
+        </div>
+
+        <!-- MARGES -->
+        <div class="rapport-section">
+          <div class="rapport-section-title">Marges produits carte</div>
+          <div id="marges-rows" class="dynamic-rows"></div>
+          <button class="btn-add-row" onclick="addMargesRow()">+ Ajouter un produit carte</button>
+        </div>
+
+        <div style="margin-top:24px;display:flex;gap:12px;">
+          <button id="btn-save-rapport" class="btn-primary" onclick="saveRapport()">💾 Enregistrer le rapport →</button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ⚠️ SÉCURITÉ : mot de passe admin en clair côté front — acceptable pour MVP, à sécuriser en prod
+// ⚠️ SÉCURITÉ : clé Supabase anon exposée côté front — normale pour l'anon key, RLS requis
+// ⚠️ SÉCURITÉ : appel direct à l'API Anthropic depuis le front — clé API non exposée ici (gérée par claude.ai)
+
+const SUPA_URL = 'https://vfxohmrgedbhabbhsksr.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZmeG9obXJnZWRiaGFiYmhza3NyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxMDA5MzIsImV4cCI6MjA4OTY3NjkzMn0.AasVKzVwaIZ8vXjYYiqg5-mVovELviOoPA2Eeok9NfE';
+const ADMIN_PWD = 'Reda38130';
+
+let supa = null;
+let clientsList = [];
+let selectedFile = null;
+
+// Init Supabase sans session persistante — évite que signUp écrase les requêtes admin
+try {
+  supa = supabase.createClient(SUPA_URL, SUPA_KEY, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false
+    }
+  });
+} catch(e) {
+  console.error('Supabase init failed:', e);
+}
+
+// ============ AUTH ============
+window.checkAdmin = function() {
+  var pwd = document.getElementById('admin-pwd').value;
+  if (pwd === ADMIN_PWD) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('admin-screen').style.display = 'block';
+    loadClients();
+  } else {
+    document.getElementById('admin-error').style.display = 'block';
+  }
+};
+
+// ============ TABS ============
+window.showTab = function(id) {
+  document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+  document.getElementById('panel-' + id).classList.add('active');
+  // Highlight clicked tab
+  var tabs = document.querySelectorAll('.tab');
+  tabs.forEach(function(t) {
+    if (t.getAttribute('onclick') && t.getAttribute('onclick').includes("'" + id + "'")) {
+      t.classList.add('active');
+    }
+  });
+  if (id === 'rapport') loadClientsSelect();
+};
+
+// ============ CLIENTS ============
+async function loadClients() {
+  if (!supa) return;
+  try {
+    var res = await supa.from('clients').select('*').order('created_at', { ascending: false });
+    if (res.error) throw res.error;
+    clientsList = res.data || [];
+    renderClientsList();
+  } catch(e) {
+    console.error('loadClients error:', e);
+  }
+}
+
+function renderClientsList() {
+  var el = document.getElementById('clients-list');
+  if (!clientsList.length) {
+    el.innerHTML = `<div style="text-align:center;padding:40px;color:#999;font-size:14px;">Aucun client pour l'instant.</div>`;
+    return;
+  }
+  el.innerHTML = clientsList.map(function(c) {
+    return '<div class="client-row">' +
+      '<div class="client-info">' +
+        '<div class="client-name">' + c.nom_restaurant + '</div>' +
+        '<div class="client-meta">' + (c.periode || '—') + ' · ' + (c.economies_total || 0) + ' € économisés</div>' +
+      '</div>' +
+      '<span class="client-badge">Actif</span>' +
+    '</div>';
+  }).join('');
+}
+
+async function loadClientsSelect() {
+  if (!supa) return;
+  try {
+    var res = await supa.from('clients').select('id, nom_restaurant');
+    if (res.error) throw res.error;
+    var sel = document.getElementById('rapport-client');
+    sel.innerHTML = '<option value="">Sélectionner un client...</option>';
+    (res.data || []).forEach(function(c) {
+      sel.innerHTML += '<option value="' + c.id + '">' + c.nom_restaurant + '</option>';
+    });
+  } catch(e) {
+    console.error('loadClientsSelect error:', e);
+  }
+}
+
+// ============ NOUVEAU CLIENT ============
+window.createClient = async function() {
+  var restaurant = document.getElementById('new-restaurant').value.trim();
+  var username = document.getElementById('new-username').value.trim().toLowerCase();
+  var password = document.getElementById('new-password').value.trim();
+  var periode = document.getElementById('new-periode').value.trim();
+  var btn = document.getElementById('btn-create-client');
+
+  if (!restaurant || !username || !password) {
+    showAlert('alert-new-client', 'error', 'Remplissez tous les champs obligatoires.');
+    return;
+  }
+  if (!supa) { showAlert('alert-new-client', 'error', 'Supabase non disponible.'); return; }
+
+  btn.textContent = 'Création en cours...';
+  btn.disabled = true;
+
+  try {
+    var signUpRes = await supa.auth.signUp({
+      email: username + '@measy.fr',
+      password: password
+    });
+    if (signUpRes.error) throw signUpRes.error;
+
+    var userId = signUpRes.data.user.id;
+
+    // Insert immédiatement pendant que la session du nouvel user est active
+    // RLS allow INSERT with check(true) — voir measy_rls_fix.sql
+    var insertRes = await supa.from('clients').insert({
+      id: userId,
+      nom_restaurant: restaurant,
+      periode: periode,
+      economies_total: 0,
+      economies_mois: 0,
+      total_paye: 0,
+      surcout: 0
+    });
+    if (insertRes.error) throw insertRes.error;
+
+    showAlert('alert-new-client', 'success', 'Client "' + restaurant + '" créé ! Login: ' + username + ' / MDP: ' + password);
+    document.getElementById('new-restaurant').value = '';
+    document.getElementById('new-username').value = '';
+    document.getElementById('new-password').value = '';
+    document.getElementById('new-periode').value = '';
+    loadClients();
+
+  } catch(e) {
+    showAlert('alert-new-client', 'error', 'Erreur : ' + e.message);
+  }
+
+  btn.textContent = 'Créer le client →';
+  btn.disabled = false;
+};
+
+// ============ DYNAMIC ROWS ============
+window.addProduitsRow = function() {
+  var container = document.getElementById('produits-rows');
+  var div = document.createElement('div');
+  div.className = 'dynamic-row';
+  div.style.gridTemplateColumns = 'repeat(4, 1fr) 30px';
+  div.innerHTML =
+    '<input class="form-input p-nom" type="text" placeholder="Produit">' +
+    '<input class="form-input p-prix-paye" type="number" placeholder="Prix payé €">' +
+    '<input class="form-input p-meilleur-prix" type="number" placeholder="Meilleur prix €">' +
+    '<input class="form-input p-fournisseur" type="text" placeholder="Fournisseur">' +
+    '<button class="btn-remove" onclick="this.parentNode.remove()">×</button>';
+  container.appendChild(div);
+};
+
+window.addEvolutionRow = function() {
+  var container = document.getElementById('evolution-rows');
+  var div = document.createElement('div');
+  div.className = 'dynamic-row';
+  div.style.gridTemplateColumns = 'repeat(4, 1fr) 30px';
+  div.innerHTML =
+    '<input class="form-input e-nom" type="text" placeholder="Produit">' +
+    '<input class="form-input e-ancien" type="number" placeholder="Ancien prix HT">' +
+    '<input class="form-input e-nouveau" type="number" placeholder="Nouveau prix HT">' +
+    '<input class="form-input e-impact" type="text" placeholder="Impact (+27€/mois)">' +
+    '<button class="btn-remove" onclick="this.parentNode.remove()">×</button>';
+  container.appendChild(div);
+};
+
+window.addMargesRow = function() {
+  var container = document.getElementById('marges-rows');
+  var div = document.createElement('div');
+  div.className = 'dynamic-row';
+  div.style.gridTemplateColumns = 'repeat(4, 1fr) 30px';
+  div.innerHTML =
+    '<input class="form-input m-nom" type="text" placeholder="Produit">' +
+    '<input class="form-input m-prix-vente" type="number" placeholder="Prix vente €">' +
+    '<input class="form-input m-cout" type="number" placeholder="Coût matière €">' +
+    '<select class="form-select m-statut"><option value="ok">✅ Bonne marge</option><option value="warn">⚠ Correcte</option></select>' +
+    '<button class="btn-remove" onclick="this.parentNode.remove()">×</button>';
+  container.appendChild(div);
+};
+
+// ============ SAVE RAPPORT ============
+window.saveRapport = async function() {
+  var clientId = document.getElementById('rapport-client').value;
+  if (!clientId) { showAlert('alert-rapport', 'error', 'Sélectionnez un client.'); return; }
+  if (!supa) { showAlert('alert-rapport', 'error', 'Supabase non disponible.'); return; }
+
+  var btn = document.getElementById('btn-save-rapport');
+  btn.textContent = 'Enregistrement...';
+  btn.disabled = true;
+
+  try {
+    var periode = document.getElementById('r-periode').value;
+    var ecoTotal = parseFloat(document.getElementById('r-eco-total').value) || 0;
+    var ecoMois = parseFloat(document.getElementById('r-eco-mois').value) || 0;
+    var totalPaye = parseFloat(document.getElementById('r-total-paye').value) || 0;
+    var surcout = parseFloat(document.getElementById('r-surcout').value) || 0;
+
+    var upd = await supa.from('clients').update({ periode, economies_total: ecoTotal, economies_mois: ecoMois, total_paye: totalPaye, surcout }).eq('id', clientId);
+    if (upd.error) throw upd.error;
+
+    await supa.from('produits').delete().eq('client_id', clientId);
+    await supa.from('evolution').delete().eq('client_id', clientId);
+    await supa.from('marges').delete().eq('client_id', clientId);
+
+    var produits = [];
+    document.querySelectorAll('#produits-rows .dynamic-row').forEach(function(row) {
+      var nom = row.querySelector('.p-nom').value.trim();
+      if (!nom) return;
+      var prixPaye = parseFloat(row.querySelector('.p-prix-paye').value) || 0;
+      var meilleurPrix = parseFloat(row.querySelector('.p-meilleur-prix').value) || 0;
+      produits.push({ client_id: clientId, nom, prix_paye: prixPaye, meilleur_prix: meilleurPrix, total_paye: 0, total_optimal: 0, economie: Math.round((prixPaye - meilleurPrix) * 100) / 100, fournisseur: row.querySelector('.p-fournisseur').value.trim() });
+    });
+    if (produits.length) { var r = await supa.from('produits').insert(produits); if (r.error) throw r.error; }
+
+    var evolutions = [];
+    document.querySelectorAll('#evolution-rows .dynamic-row').forEach(function(row) {
+      var nom = row.querySelector('.e-nom').value.trim();
+      if (!nom) return;
+      var ancienPrix = parseFloat(row.querySelector('.e-ancien').value) || 0;
+      var nouveauPrix = parseFloat(row.querySelector('.e-nouveau').value) || 0;
+      var pct = ancienPrix ? ((nouveauPrix - ancienPrix) / ancienPrix * 100).toFixed(1) : '0';
+      evolutions.push({ client_id: clientId, nom, ancien_prix: ancienPrix, nouveau_prix: nouveauPrix, evolution: (parseFloat(pct) >= 0 ? '+' : '') + pct + '%', impact: row.querySelector('.e-impact').value.trim() });
+    });
+    if (evolutions.length) { var r2 = await supa.from('evolution').insert(evolutions); if (r2.error) throw r2.error; }
+
+    var marges = [];
+    document.querySelectorAll('#marges-rows .dynamic-row').forEach(function(row) {
+      var nom = row.querySelector('.m-nom').value.trim();
+      if (!nom) return;
+      var prixVente = parseFloat(row.querySelector('.m-prix-vente').value) || 0;
+      var cout = parseFloat(row.querySelector('.m-cout').value) || 0;
+      var marge = Math.round((prixVente - cout) * 100) / 100;
+      var taux = prixVente ? Math.round((marge / prixVente) * 1000) / 10 : 0;
+      marges.push({ client_id: clientId, nom, prix_vente: prixVente, cout, marge, taux, statut: row.querySelector('.m-statut').value });
+    });
+    if (marges.length) { var r3 = await supa.from('marges').insert(marges); if (r3.error) throw r3.error; }
+
+    showAlert('alert-rapport', 'success', 'Rapport enregistré avec succès !');
+    loadClients();
+
+  } catch(e) {
+    console.error('saveRapport error:', e);
+    showAlert('alert-rapport', 'error', 'Erreur : ' + e.message);
+  }
+
+  btn.textContent = 'Enregistrer le rapport →';
+  btn.disabled = false;
+};
+
+// ============ PDF UPLOAD ============
+window.handleFileSelect = function(input) {
+  selectedFile = input.files[0];
+  if (!selectedFile) return;
+  document.getElementById('file-name').textContent = 'Fichier : ' + selectedFile.name;
+  document.getElementById('file-name').style.display = 'block';
+  document.getElementById('btn-extract').disabled = false;
+  document.getElementById('upload-zone').style.borderColor = '#5B5FEF';
+  document.getElementById('upload-zone').style.background = '#F8F8FF';
+};
+
+// Drag and drop
+document.addEventListener('DOMContentLoaded', function() {
+  var zone = document.getElementById('upload-zone');
+  if (!zone) return;
+  zone.addEventListener('dragover', function(e) { e.preventDefault(); zone.style.borderColor = '#5B5FEF'; zone.style.background = '#F8F8FF'; });
+  zone.addEventListener('dragleave', function() { zone.style.borderColor = '#EDEAE4'; zone.style.background = ''; });
+  zone.addEventListener('drop', function(e) {
+    e.preventDefault();
+    var file = e.dataTransfer.files[0];
+    if (file && file.type === 'application/pdf') {
+      selectedFile = file;
+      document.getElementById('file-name').textContent = 'Fichier : ' + file.name;
+      document.getElementById('file-name').style.display = 'block';
+      document.getElementById('btn-extract').disabled = false;
+      zone.style.borderColor = '#5B5FEF';
+      zone.style.background = '#F8F8FF';
+    }
+  });
+  // Init rows
+  addProduitsRow();
+  addEvolutionRow();
+  addMargesRow();
+});
+
+// ============ AI EXTRACTION ============
+window.extractWithAI = async function() {
+  if (!selectedFile) return;
+
+  var clientId = document.getElementById('rapport-client').value;
+  if (!clientId) {
+    showAlert('alert-rapport', 'error', `Sélectionnez un client avant d'extraire.`);
+    return;
+  }
+
+  var btn = document.getElementById('btn-extract');
+  var status = document.getElementById('extract-status');
+  btn.textContent = 'Analyse en cours...';
+  btn.disabled = true;
+  status.style.display = 'inline';
+  status.style.color = '#999';
+  status.textContent = 'Lecture du PDF...';
+
+  try {
+    var base64 = await fileToBase64(selectedFile);
+    status.textContent = "Extraction avec l'IA...";
+
+    // Appel sécurisé via Netlify Function — la clé API reste côté serveur
+    var response = await fetch('/.netlify/functions/extract-rapport', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pdfBase64: base64 })
+    });
+
+    if (!response.ok) {
+      var errText = await response.text();
+      throw new Error('Erreur serveur : ' + errText);
+    }
+
+    var result = await response.json();
+    if (!result.success || !result.data) {
+      throw new Error(result.error || 'Réponse invalide du serveur');
+    }
+
+    var extracted = result.data;
+
+    fillFormWithData(extracted);
+    status.textContent = 'Données extraites !';
+    status.style.color = '#16A34A';
+
+    document.getElementById('step-upload').style.display = 'none';
+    document.getElementById('step-review').style.display = 'block';
+
+  } catch(e) {
+    console.error('extractWithAI error:', e);
+    showAlert('alert-rapport', 'error', 'Erreur extraction : ' + e.message);
+    btn.textContent = "Extraire avec l'IA →";
+    btn.disabled = false;
+    status.style.display = 'none';
+  }
+};
+
+function fileToBase64(file) {
+  return new Promise(function(resolve, reject) {
+    var reader = new FileReader();
+    reader.onload = function() { resolve(reader.result.split(',')[1]); };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function fillFormWithData(data) {
+  document.getElementById('r-periode').value = data.periode || '';
+  document.getElementById('r-eco-total').value = data.economies_total || '';
+  document.getElementById('r-eco-mois').value = data.economies_mois || '';
+  document.getElementById('r-total-paye').value = data.total_paye || '';
+  document.getElementById('r-surcout').value = data.surcout || '';
+
+  document.getElementById('produits-rows').innerHTML = '';
+  document.getElementById('evolution-rows').innerHTML = '';
+  document.getElementById('marges-rows').innerHTML = '';
+
+  (data.produits || []).forEach(function(p) {
+    addProduitsRow();
+    var rows = document.querySelectorAll('#produits-rows .dynamic-row');
+    var row = rows[rows.length - 1];
+    row.querySelector('.p-nom').value = p.nom || '';
+    row.querySelector('.p-prix-paye').value = p.prix_paye || '';
+    row.querySelector('.p-meilleur-prix').value = p.meilleur_prix || '';
+    row.querySelector('.p-fournisseur').value = p.fournisseur || '';
+  });
+
+  (data.evolution || []).forEach(function(e) {
+    addEvolutionRow();
+    var rows = document.querySelectorAll('#evolution-rows .dynamic-row');
+    var row = rows[rows.length - 1];
+    row.querySelector('.e-nom').value = e.nom || '';
+    row.querySelector('.e-ancien').value = e.ancien_prix || '';
+    row.querySelector('.e-nouveau').value = e.nouveau_prix || '';
+    row.querySelector('.e-impact').value = e.impact || '';
+  });
+
+  (data.marges || []).forEach(function(m) {
+    addMargesRow();
+    var rows = document.querySelectorAll('#marges-rows .dynamic-row');
+    var row = rows[rows.length - 1];
+    row.querySelector('.m-nom').value = m.nom || '';
+    row.querySelector('.m-prix-vente').value = m.prix_vente || '';
+    row.querySelector('.m-cout').value = m.cout || '';
+    row.querySelector('.m-statut').value = m.statut || 'ok';
+  });
+}
+
+// ============ UTILS ============
+function showAlert(id, type, msg) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'alert alert-' + type;
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(function() { el.style.display = 'none'; }, 6000);
+}
+</script>
+</body>
+</html>

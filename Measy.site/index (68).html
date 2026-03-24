@@ -1,0 +1,1901 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="measy — Vos fournisseurs vous coûtent trop cher. On vous le prouve en 24h. Déposez vos factures, recevez votre rapport d'économies.">
+<meta property="og:title" content="measy — Économisez sur vos achats fournisseurs">
+<meta property="og:description" content="Déposez vos factures. On compare vos fournisseurs et on vous dit exactement ce que vous perdez — en euros, produit par produit.">
+<meta property="og:type" content="website">
+<title>measy — Vos fournisseurs vous coûtent trop cher</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><rect width='36' height='36' rx='9' fill='%235B5FEF'/><path d='M9 23 L13 13 L18 20 L23 13 L27 23' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/><circle cx='27' cy='23' r='2' fill='%2300C9A7'/></svg>">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --ink: #0D0D12;
+  --cloud: #F5F4F0;
+  --primary: #5B5FEF;
+  --primary-light: #EEEFFE;
+  --accent: #00C9A7;
+  --accent-light: #E6FBF7;
+  --muted: #9090A0;
+  --surface: #fff;
+  --danger: #E05252;
+  --grey: #EDEAE4;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { font-family:'Plus Jakarta Sans',sans-serif; color:var(--ink); background:var(--surface); overflow-x:hidden; }
+
+/* NAV */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  background:#fff;
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(0,0,0,0.07);
+  padding:0 40px; height:62px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.nav-logo { display:flex; align-items:center; gap:9px; }
+.nav-word { font-family:'Plus Jakarta Sans',sans-serif; font-size:20px; font-weight:700; color:#111; letter-spacing:-0.02em; }
+.nav-cta {
+  background:var(--primary); color:#111;
+  font-size:13px; font-weight:600;
+  padding:9px 20px; border-radius:100px;
+  border:none; cursor:pointer; transition:opacity 0.2s;
+}
+.nav-cta:hover { opacity:0.85; }
+
+/* HERO */
+.hero {
+  min-height:100vh;
+  background:#fff;
+  position:relative;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:100px 24px 80px;
+  text-align:center;
+  position:relative; overflow:hidden;
+}
+
+
+.hero-badge {
+  display:inline-flex; align-items:center; gap:7px;
+  background:#F5F5F5;
+  border:1px solid rgba(0,0,0,0.08);
+  border-radius:100px; padding:7px 16px;
+  font-size:12px; font-weight:500; color:#666;
+  margin-bottom:32px;
+}
+.hero-badge span { color:var(--accent); font-weight:600; }
+.hero-title {
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:clamp(36px,6vw,68px);
+  font-weight:700; line-height:1.05;
+  color:#111; letter-spacing:-0.03em;
+  margin-bottom:24px; max-width:800px;
+}
+.hero-title em { font-style:italic; color:#111; }
+.hero-sub {
+  font-size:clamp(15px,2vw,18px);
+  color:#444;
+  line-height:1.7; font-weight:400;
+  max-width:520px; margin:0 auto 40px;
+}
+.hero-sub strong { color:#222; font-weight:500; }
+.hero-actions { display:flex; flex-direction:column; align-items:center; gap:14px; }
+.btn-primary {
+  background:#fff; color:#111;
+  font-size:15px; font-weight:600;
+  padding:16px 36px; border-radius:100px;
+  border:none; cursor:pointer;
+  transition:all 0.2s; display:inline-flex; align-items:center; gap:8px;
+  box-shadow:0 8px 32px rgba(91,95,239,0.4);
+  text-decoration:none;
+}
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 12px 40px rgba(91,95,239,0.5); }
+.hero-reassurance { display:flex; align-items:center; gap:18px; flex-wrap:wrap; justify-content:center; }
+.reassurance-item { display:flex; align-items:center; gap:6px; font-size:12px; color:#999; }
+.reassurance-item::before { content:'✓'; color:var(--accent); font-weight:700; }
+
+/* STATS */
+.stats {
+  background:#F9F9F9; padding:32px 40px; border-top:0.5px solid rgba(0,0,0,0.07); border-bottom:0.5px solid rgba(0,0,0,0.07);
+  display:flex; justify-content:center; gap:0; flex-wrap:wrap;
+}
+.stat { flex:1; min-width:160px; max-width:220px; text-align:center; padding:16px 24px; border-right:1px solid rgba(0,0,0,0.08); }
+.stat:last-child { border-right:none; }
+.stat-value { font-family:'Plus Jakarta Sans',sans-serif; font-size:36px; font-weight:700; color:#111; letter-spacing:-0.03em; line-height:1; }
+.stat-value span { color:#5B5FEF; }
+.stat-label { font-size:12px; color:#666; margin-top:6px; font-weight:400; }
+
+/* SECTIONS */
+section { padding:100px 24px; }
+.section-eyebrow { font-size:11px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:var(--primary); margin-bottom:16px; text-align:center; }
+.section-title { font-family:'Plus Jakarta Sans',sans-serif; font-size:clamp(28px,4vw,44px); font-weight:700; line-height:1.1; letter-spacing:-0.02em; text-align:center; margin-bottom:16px; }
+.section-title em { font-style:italic; color:#5B5FEF; }
+.section-sub { font-size:16px; color:var(--muted); line-height:1.7; font-weight:300; text-align:center; max-width:480px; margin:0 auto 60px; }
+
+/* HOW */
+.how { background:#F9F9F9; }
+.steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px; max-width:900px; margin:0 auto; }
+.step { background:var(--surface); border-radius:20px; padding:36px 32px; border:1px solid rgba(0,0,0,0.06); position:relative; overflow:hidden; }
+.step::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:#fff; }
+.step-num { font-family:'Plus Jakarta Sans',sans-serif; font-size:48px; font-weight:700; color:var(--primary-light); line-height:1; margin-bottom:16px; }
+.step-icon { width:44px; height:44px; border-radius:12px; background:#F0F0F0; display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:20px; }
+.step-title { font-family:'Plus Jakarta Sans',sans-serif; font-size:18px; font-weight:700; margin-bottom:10px; }
+.step-desc { font-size:14px; color:var(--muted); line-height:1.65; font-weight:300; }
+.step-badge { display:inline-block; background:#F0F0F0; color:#555; font-size:11px; font-weight:600; padding:4px 10px; border-radius:100px; margin-top:16px; }
+
+/* PROOF */
+.proof { background:#F5F5F7; }
+.proof-inner { max-width:960px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center; }
+@media(max-width:700px){ .proof-inner { grid-template-columns:1fr; } }
+.proof-card { background:#fff; border-radius:24px; padding:32px; position:relative; overflow:hidden; }
+.proof-card::before { display:none !important; }
+.proof-restaurant { font-size:10px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:#999; margin-bottom:20px; }
+.proof-amount { font-family:'Plus Jakarta Sans',sans-serif; font-size:56px; font-weight:700; color:var(--accent); letter-spacing:-0.03em; line-height:1; }
+.proof-period { font-size:13px; color:#888; margin-top:6px; font-weight:300; }
+.proof-items { margin-top:24px; display:flex; flex-direction:column; gap:10px; }
+.proof-item { background:rgba(255,255,255,0.06); border-radius:10px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; }
+.proof-item-name { font-size:12px; color:#555; }
+.proof-item-eco { font-size:13px; color:#16A34A; font-weight:700; }
+.proof-text h3 { font-family:'Plus Jakarta Sans',sans-serif; font-size:28px; font-weight:700; line-height:1.2; margin-bottom:16px; }
+.proof-text h3 em { font-style:italic; color:#5B5FEF; }
+.proof-text p { font-size:15px; color:#666; line-height:1.7; font-weight:300; margin-bottom:24px; }
+.proof-list { display:flex; flex-direction:column; gap:12px; }
+.proof-list-item { display:flex; align-items:flex-start; gap:10px; font-size:14px; color:var(--ink); line-height:1.5; }
+.proof-list-item::before { content:'✓'; color:var(--accent); font-weight:700; flex-shrink:0; margin-top:1px; }
+
+/* FOR WHO */
+.forwho { background:#fff; }
+.forwho-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:16px; max-width:800px; margin:0 auto; }
+.forwho-card { background:var(--surface); border-radius:16px; padding:28px 20px; text-align:center; border:1px solid rgba(0,0,0,0.06); transition:all 0.2s; }
+.forwho-card:hover { transform:translateY(-4px); box-shadow:0 12px 32px rgba(0,0,0,0.08); }
+.forwho-icon { font-size:32px; margin-bottom:12px; }
+.forwho-name { font-family:'Plus Jakarta Sans',sans-serif; font-size:15px; font-weight:700; margin-bottom:6px; }
+.forwho-desc { font-size:12px; color:var(--muted); font-weight:300; line-height:1.5; }
+
+/* CTA */
+.cta-section { background:#fff; padding:100px 24px; text-align:center; position:relative; overflow:hidden; }
+.cta-section::before { content:''; position:absolute; top:-200px; left:50%; transform:translateX(-50%); width:600px; height:600px; border-radius:50%; background:radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%); }
+.cta-section .section-title { color:#111; }
+.cta-section .section-sub { color:#666; }
+.form-wrap { max-width:520px; margin:0 auto; background:#fff; border:1px solid rgba(0,0,0,0.08); border-radius:24px; padding:36px; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+@media(max-width:500px){ .form-row { grid-template-columns:1fr; } }
+.form-input { width:100%; padding:14px 16px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.15); border-radius:12px; color:#111; font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; outline:none; transition:all 0.2s; }
+.form-input::placeholder { color:#aaa; }
+.form-input:focus { border-color:#5B5FEF; background:#fff; }
+.form-full { grid-column:1/-1; }
+.upload-zone { width:100%; padding:24px; background:rgba(255,255,255,0.06); border:2px dashed rgba(255,255,255,0.2); border-radius:12px; text-align:center; cursor:pointer; transition:all 0.2s; margin-bottom:12px; }
+.upload-zone:hover { border-color:#5B5FEF; background:#F0F0FF; }
+.upload-icon { font-size:28px; margin-bottom:8px; }
+.upload-text { font-size:13px; color:#888; line-height:1.5; }
+.upload-text strong { color:#111; display:block; font-size:14px; margin-bottom:4px; }
+.btn-submit { width:100%; padding:16px; background:var(--accent); color:var(--ink); font-family:'Plus Jakarta Sans',sans-serif; font-size:15px; font-weight:700; border-radius:12px; border:none; cursor:pointer; transition:all 0.2s; margin-top:4px; }
+.btn-submit:hover { transform:translateY(-1px); box-shadow:0 8px 24px rgba(0,201,167,0.4); }
+.form-note { font-size:11px; color:#999; text-align:center; margin-top:12px; line-height:1.5; }
+
+/* FOOTER */
+footer { background:#fff; padding:40px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; }
+.footer-logo { display:flex; align-items:center; gap:8px; }
+.footer-word { font-family:'Plus Jakarta Sans',sans-serif; font-size:18px; font-weight:700; color:#111; letter-spacing:-0.02em; }
+.footer-copy { font-size:12px; color:#bbb; }
+.footer-tagline { font-size:12px; color:#aaa; font-weight:300; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+      <rect width="36" height="36" rx="9" fill="#5B5FEF"/>
+      <path d="M9 23 L13 13 L18 20 L23 13 L27 23" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="27" cy="23" r="2" fill="#00C9A7"/>
+    </svg>
+    <span class="nav-word">measy</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <button onclick="document.getElementById('section-pricing').scrollIntoView({behavior:'smooth'})" style="background:none;border:1px solid rgba(0,0,0,0.12);color:#111;font-size:13px;font-weight:500;padding:9px 18px;border-radius:100px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;">Tarifs</button>
+    <button onclick="openModal()" style="background:none;border:1px solid rgba(0,0,0,0.12);color:#111;font-size:13px;font-weight:500;padding:9px 18px;border-radius:100px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;">Déjà client</button>
+    <button class="nav-cta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Déposer mes factures →</button>
+  </div>
+</nav>
+
+<section class="hero">
+  <!-- Background orbs animés -->
+  <div class="hero-bg">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+    <!-- Background grid -->
+    <div class="hero-grid"></div>
+    <!-- Mouse glow (desktop only) -->
+    <div class="hero-mouse-glow" id="hero-mouse-glow"></div>
+  </div>
+  <div class="hero-badge">🇫🇷 Conçu pour les restaurateurs français · <span>Résultat en 24h</span></div>
+  <h1 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(36px,6vw,64px);font-weight:800;line-height:1.05;color:#000;letter-spacing:-0.03em;margin-bottom:24px;max-width:800px;">Vos fournisseurs<br>vous coûtent trop cher.<br><span style="color:#5B5FEF;">On vous le prouve.</span></h1>
+  <p class="hero-sub" style="color:#555;">Déposez vos factures. On analyse, on compare vos fournisseurs, et on vous envoie un rapport avec <strong style="color:#000;font-weight:600;">exactement ce que vous perdez</strong> — en euros, produit par produit.</p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">📂 Déposer mes factures gratuitement</button>
+    <div class="hero-reassurance">
+      <div class="reassurance-item">Sans engagement</div>
+      <div class="reassurance-item">Résultat en 24h</div>
+      <div class="reassurance-item">100% confidentiel</div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- CE QUE FAIT MEASY -->
+<section style="padding:100px 24px;background:#fff;">
+  <div style="max-width:900px;margin:0 auto;">
+    <div style="text-align:center;margin-bottom:64px;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#999;margin-bottom:12px;">Ce que fait measy exactement</div>
+      <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(28px,4vw,42px);font-weight:700;color:#000;letter-spacing:-0.02em;margin-bottom:12px;">Pas de magie.<br>Juste vos données, bien analysées.</h2>
+      <p style="font-size:16px;color:#666;line-height:1.7;max-width:480px;margin:0 auto;">measy lit vos factures comme un comptable, compare les prix comme un acheteur professionnel, et vous dit exactement quoi faire.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;">
+
+      <div style="background:#F9F9F9;border-radius:16px;padding:28px 24px;">
+        <div style="font-size:11px;font-weight:700;color:#5B5FEF;letter-spacing:0.1em;margin-bottom:16px;">ÉTAPE 01</div>
+        <div style="background:#fff;border-radius:10px;padding:16px;margin-bottom:16px;border:0.5px solid rgba(0,0,0,0.07);">
+          <div style="font-size:10px;color:#999;margin-bottom:8px;">factures déposées</div>
+          <div style="display:flex;gap:6px;margin-bottom:6px;align-items:center;">
+            <div style="height:6px;background:#E5E5EA;border-radius:3px;flex:1;"></div>
+            <div style="font-size:10px;color:#5B5FEF;font-weight:600;">PDF</div>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:6px;align-items:center;">
+            <div style="height:6px;background:#E5E5EA;border-radius:3px;flex:2;"></div>
+            <div style="font-size:10px;color:#5B5FEF;font-weight:600;">PDF</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <div style="height:6px;background:#E5E5EA;border-radius:3px;flex:1.5;"></div>
+            <div style="font-size:10px;color:#5B5FEF;font-weight:600;">PDF</div>
+          </div>
+        </div>
+        <div style="font-size:14px;font-weight:600;color:#111;margin-bottom:6px;">Vous déposez vos factures</div>
+        <div style="font-size:13px;color:#888;line-height:1.6;">Metro, Central D, Khadispal... peu importe le format. PDF, photo, scan.</div>
+      </div>
+
+      <div style="background:#F9F9F9;border-radius:16px;padding:28px 24px;">
+        <div style="font-size:11px;font-weight:700;color:#5B5FEF;letter-spacing:0.1em;margin-bottom:16px;">ÉTAPE 02</div>
+        <div style="background:#fff;border-radius:10px;padding:16px;margin-bottom:16px;border:0.5px solid rgba(0,0,0,0.07);">
+          <div style="font-size:10px;color:#999;margin-bottom:8px;">extraction automatique</div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;align-items:center;">
+            <div style="font-size:11px;color:#111;">Twisters 2.5kg</div>
+            <div style="font-size:11px;font-weight:600;color:#111;">8,43 €</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;align-items:center;">
+            <div style="font-size:11px;color:#111;">Emmental 1kg</div>
+            <div style="font-size:11px;font-weight:600;color:#111;">8,93 €</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-size:11px;color:#111;">Heinz Bacon</div>
+            <div style="font-size:11px;font-weight:600;color:#111;">7,43 €</div>
+          </div>
+        </div>
+        <div style="font-size:14px;font-weight:600;color:#111;margin-bottom:6px;">On lit tout pour vous</div>
+        <div style="font-size:13px;color:#888;line-height:1.6;">Chaque produit, chaque prix, chaque fournisseur. Extrait et organisé.</div>
+      </div>
+
+      <div style="background:#F9F9F9;border-radius:16px;padding:28px 24px;">
+        <div style="font-size:11px;font-weight:700;color:#5B5FEF;letter-spacing:0.1em;margin-bottom:16px;">ÉTAPE 03</div>
+        <div style="background:#fff;border-radius:10px;padding:16px;margin-bottom:16px;border:0.5px solid rgba(0,0,0,0.07);">
+          <div style="font-size:10px;color:#999;margin-bottom:8px;">comparaison fournisseurs</div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;align-items:center;">
+            <div style="font-size:11px;color:#111;">Metro</div>
+            <div style="font-size:11px;font-weight:600;color:#E05252;">8,43 €</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-size:11px;color:#111;">Central D</div>
+            <div style="font-size:11px;font-weight:600;color:#16A34A;">6,24 €</div>
+          </div>
+          <div style="margin-top:10px;padding-top:8px;border-top:0.5px solid rgba(0,0,0,0.06);font-size:10px;color:#16A34A;font-weight:600;">→ Économie possible : 2,19 € / sachet</div>
+        </div>
+        <div style="font-size:14px;font-weight:600;color:#111;margin-bottom:6px;">On compare vos fournisseurs</div>
+        <div style="font-size:13px;color:#888;line-height:1.6;">Même produit, prix différents ? On le détecte et on vous le montre.</div>
+      </div>
+
+      <div style="background:#F9F9F9;border-radius:16px;padding:28px 24px;">
+        <div style="font-size:11px;font-weight:700;color:#5B5FEF;letter-spacing:0.1em;margin-bottom:16px;">ÉTAPE 04</div>
+        <div style="background:#fff;border-radius:10px;padding:16px;margin-bottom:16px;border:0.5px solid rgba(0,0,0,0.07);">
+          <div style="font-size:10px;color:#999;margin-bottom:8px;">votre rapport</div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;align-items:center;">
+            <div style="font-size:11px;color:#888;">Économies détectées</div>
+            <div style="font-size:13px;font-weight:700;color:#16A34A;">462 €</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;align-items:center;">
+            <div style="font-size:11px;color:#888;">Par mois</div>
+            <div style="font-size:13px;font-weight:700;color:#16A34A;">185 €</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-size:11px;color:#888;">Taux marge moyen</div>
+            <div style="font-size:13px;font-weight:700;color:#111;">71,9%</div>
+          </div>
+        </div>
+        <div style="font-size:14px;font-weight:600;color:#111;margin-bottom:6px;">Vous recevez votre rapport</div>
+        <div style="font-size:13px;color:#888;line-height:1.6;">En euros. Par produit. Avec exactement quoi faire et chez qui commander.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="stats" style="background:#fff;">
+  <div class="stat"><div class="stat-value"><span>−23%</span></div><div class="stat-label">d'économies détectées en moyenne dès le 1er mois</div></div>
+  <div class="stat"><div class="stat-value">185 <span style="font-size:22px">€</span></div><div class="stat-label">économisés par mois en moyenne par restaurant</div></div>
+  <div class="stat"><div class="stat-value">3</div><div class="stat-label">fournisseurs comparés automatiquement par produit</div></div>
+  <div class="stat"><div class="stat-value">24<span style="font-size:22px">h</span></div><div class="stat-label">pour recevoir votre rapport complet après dépôt</div></div>
+</div>
+
+
+
+<section class="proof">
+  <div class="section-eyebrow">La preuve par les chiffres</div>
+  <h2 class="section-title">Un vrai rapport.<br><em>De vraies économies.</em></h2>
+  <p class="section-sub">Voici ce qu'on a détecté pour un restaurant Grenoble en analysant 2,5 mois de factures.</p>
+  <div class="proof-inner">
+    <div class="proof-card">
+      <div class="proof-restaurant" style="color:#999;">Exemple · Restaurant Grenoble</div>
+      <div id="counter462" class="proof-amount" style="color:#000;">0 €</div>
+      <div style="font-size:13px;color:#666;margin-top:6px;font-weight:300;">économisés sur 2,5 mois · soit 185 €/mois</div>
+      <div class="proof-items">
+        <div class="proof-item"><span class="proof-item-name" style="color:#333;">Twisters 2.5kg (Metro → Central D)</span><span class="proof-item-eco">−397 €</span></div>
+        <div class="proof-item"><span class="proof-item-name" style="color:#333;">Sauce Heinz Bacon (Metro → Khadispal)</span><span class="proof-item-eco">−39 €</span></div>
+        <div class="proof-item"><span class="proof-item-name" style="color:#333;">Emmental 1kg (Metro → Central D)</span><span class="proof-item-eco">−22 €</span></div>
+        <div class="proof-item"><span class="proof-item-name" style="color:#333;">Crème Président 1L (Metro → Central D)</span><span class="proof-item-eco">−4 €</span></div>
+      </div>
+    </div>
+    <div class="proof-text">
+      <h3>Le même produit. Chez un fournisseur que vous connaissez.<br><em>20% moins cher.</em></h3>
+      <p>Vous n'avez pas besoin de changer de fournisseur ni de renégocier quoi que ce soit. measy détecte les opportunités parmi vos fournisseurs existants.</p>
+      <div class="proof-list">
+        <div class="proof-list-item">Comparaison produit par produit sur toutes vos factures</div>
+        <div class="proof-list-item">Économies calculées en euros, pas en pourcentages flous</div>
+        <div class="proof-list-item">Évolution des prix mois par mois sur vos achats</div>
+        <div class="proof-list-item">Marges brutes par produit de votre carte</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="forwho">
+  <div class="section-eyebrow">Pour qui</div>
+  <h2 class="section-title">Pour tous ceux qui<br><em>achètent pour cuisiner.</em></h2>
+  <p class="section-sub">Si vous avez des factures fournisseurs, measy peut vous faire économiser.</p>
+  <div class="forwho-grid">
+    <div class="forwho-card" onclick="openModal('fastfood')" style="cursor:pointer"><div class="forwho-icon">🍔</div><div class="forwho-name">Fast-food</div><div class="forwho-desc">Volumes élevés, économies maximales</div></div>
+    <div class="forwho-card" onclick="openModal('restaurant')" style="cursor:pointer"><div class="forwho-icon">🍝</div><div class="forwho-name">Restaurant traditionnel</div><div class="forwho-desc">Carte variée, nombreux fournisseurs</div></div>
+    <div class="forwho-card" onclick="openModal('brasserie')" style="cursor:pointer"><div class="forwho-icon">🥗</div><div class="forwho-name">Brasserie & café</div><div class="forwho-desc">Boissons, épicerie, frais</div></div>
+    <div class="forwho-card" onclick="openModal('franchise')" style="cursor:pointer"><div class="forwho-icon">🏪</div><div class="forwho-name">Franchise</div><div class="forwho-desc">Multi-sites, vision consolidée</div></div>
+    <div class="forwho-card" onclick="openModal('pizzeria')" style="cursor:pointer"><div class="forwho-icon">🍕</div><div class="forwho-name">Pizzeria & snack</div><div class="forwho-desc">Achats réguliers, prix variables</div></div>
+  </div>
+</section>
+
+
+
+<!-- FAQ -->
+<section style="padding:100px 24px;background:#F9F9F9;">
+  <div style="max-width:680px;margin:0 auto;">
+    <div style="text-align:center;margin-bottom:56px;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#999;margin-bottom:12px;">FAQ</div>
+      <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(26px,3vw,38px);font-weight:700;color:#111;letter-spacing:-0.02em;">Questions fréquentes</h2>
+    </div>
+
+    <div id="faq-list">
+      <div class="faq-item" onclick="toggleFaq(0)">
+        <div class="faq-q">C'est vraiment gratuit le premier rapport ? <span class="faq-icon">+</span></div>
+        <div class="faq-a" id="faq-a-0">Oui, totalement gratuit et sans carte bancaire. Vous déposez vos factures, on analyse, vous recevez votre rapport sous 24h. Aucun engagement. Si vous voulez continuer à recevoir un rapport chaque mois, c'est 12,99€/mois — prix bloqué pour les 100 premiers.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(1)">
+        <div class="faq-q">Mes factures sont-elles confidentielles ? <span class="faq-icon">+</span></div>
+        <div class="faq-a" id="faq-a-1">Vos factures sont strictement confidentielles. Elles ne sont jamais partagées, ni vendues à des tiers. Elles servent uniquement à produire votre rapport measy.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(2)">
+        <div class="faq-q">Je dois changer de fournisseur ? <span class="faq-icon">+</span></div>
+        <div class="faq-a" id="faq-a-2">Non. measy compare uniquement vos fournisseurs existants entre eux. Pas besoin d'en trouver de nouveaux — on détecte les opportunités parmi ceux que vous utilisez déjà.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(3)">
+        <div class="faq-q">Ça marche avec quels fournisseurs ? <span class="faq-icon">+</span></div>
+        <div class="faq-a" id="faq-a-3">Tous les fournisseurs qui émettent des factures : Metro, Central D, Khadispal, Pomona, Transgourmet, et bien d'autres. Si vous avez une facture PDF, on peut l'analyser.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(4)" style="border-bottom:none;">
+        <div class="faq-q">Combien de temps pour recevoir mon rapport ? <span class="faq-icon">+</span></div>
+        <div class="faq-a" id="faq-a-4">Maximum 24h après le dépôt de vos factures. En général, vous recevez votre rapport le même jour.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.faq-item { padding:20px 0; border-bottom:0.5px solid rgba(0,0,0,0.08); cursor:pointer; }
+.faq-q { display:flex; justify-content:space-between; align-items:center; font-size:15px; font-weight:600; color:#111; line-height:1.4; gap:16px; }
+.faq-icon { font-size:20px; color:#5B5FEF; font-weight:300; flex-shrink:0; transition:transform 0.2s; }
+.faq-a { font-size:14px; color:#666; line-height:1.7; max-height:0; overflow:hidden; transition:max-height 0.3s ease, padding 0.3s ease; padding-top:0; }
+.faq-a.open { max-height:200px; padding-top:12px; }
+
+/* ============================================
+   HERO BACKGROUND ANIMÉ — Premium SaaS style
+   ============================================ */
+
+/* Background orbs */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0;
+  animation: orbFloat 0s ease-in-out infinite;
+}
+
+.hero-orb-1 {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(91,95,239,0.18) 0%, transparent 70%);
+  top: -100px; left: -100px;
+  animation: orbFloat1 18s ease-in-out infinite;
+  opacity: 1;
+}
+
+.hero-orb-2 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(0,201,167,0.12) 0%, transparent 70%);
+  bottom: -80px; right: -60px;
+  animation: orbFloat2 22s ease-in-out infinite;
+  opacity: 1;
+}
+
+.hero-orb-3 {
+  width: 350px; height: 350px;
+  background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+  top: 40%; left: 50%;
+  transform: translate(-50%, -50%);
+  animation: orbFloat3 28s ease-in-out infinite;
+  opacity: 1;
+}
+
+@keyframes orbFloat1 {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(60px, 40px) scale(1.08); }
+  66%  { transform: translate(-30px, 70px) scale(0.95); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes orbFloat2 {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(-50px, -30px) scale(1.05); }
+  66%  { transform: translate(40px, -60px) scale(0.97); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes orbFloat3 {
+  0%   { transform: translate(-50%, -50%) scale(1); }
+  50%  { transform: translate(-50%, -50%) scale(1.15); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+/* Background grid */
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(91,95,239,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(91,95,239,0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+}
+
+/* Mouse glow */
+.hero-mouse-glow {
+  position: absolute;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(91,95,239,0.08) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.3s ease;
+  filter: blur(20px);
+  opacity: 0;
+}
+
+/* Hero content z-index */
+.hero > *:not(.hero-bg) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Responsive fallback mobile — on allège */
+@media (max-width: 768px) {
+  .hero-orb-1 { width: 300px; height: 300px; filter: blur(60px); opacity: 0.7; }
+  .hero-orb-2 { width: 250px; height: 250px; filter: blur(60px); opacity: 0.7; }
+  .hero-orb-3 { display: none; }
+  .hero-mouse-glow { display: none; }
+  .hero-grid { opacity: 0.5; }
+}
+
+
+/* client nav — mobile responsive */
+@media (max-width: 640px) {
+  #page-client [style*="max-width:960px"] {
+    padding: 20px 16px;
+  }
+  #page-client [style*="grid-template-columns:repeat(3"] {
+    grid-template-columns: 1fr !important;
+  }
+  #page-client [style*="grid-template-columns:1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+  #page-client [style*="grid-template-columns:repeat(2"] {
+    grid-template-columns: 1fr !important;
+  }
+  #page-client [style*="KPI strip"] {
+    flex-direction: column;
+  }
+}
+
+
+/* ============================================
+   ESPACE CLIENT — Animations Premium
+   ============================================ */
+
+/* tab/page transition */
+.cpanel-page {
+  animation: pageReveal 0.28s ease-out forwards;
+}
+@keyframes pageReveal {
+  0%   { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* section header animation */
+.section-header-animated {
+  animation: headerReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes headerReveal {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* cards reveal — stagger via nth-child delay */
+.card-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: cardReveal 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes cardReveal {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.card-reveal:nth-child(1) { animation-delay: 0.04s; }
+.card-reveal:nth-child(2) { animation-delay: 0.10s; }
+.card-reveal:nth-child(3) { animation-delay: 0.16s; }
+.card-reveal:nth-child(4) { animation-delay: 0.22s; }
+
+/* hover states — cards */
+.hover-card {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: default;
+}
+.hover-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.1) !important;
+}
+
+/* hover states — onglets client nav */
+.ctab {
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease !important;
+  position: relative;
+}
+.ctab:hover:not(.active-ctab) {
+  color: #5B5FEF !important;
+  background: rgba(91,95,239,0.04) !important;
+}
+.active-ctab {
+  color: #5B5FEF !important;
+  border-bottom: 2px solid #5B5FEF !important;
+  font-weight: 700 !important;
+}
+.active-ctab::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 16px; right: 16px;
+  height: 2px;
+  background: #5B5FEF;
+  border-radius: 2px 2px 0 0;
+  box-shadow: 0 0 8px rgba(91,95,239,0.5);
+  animation: tabGlow 0.3s ease both;
+}
+@keyframes tabGlow {
+  from { opacity: 0; transform: scaleX(0.5); }
+  to   { opacity: 1; transform: scaleX(1); }
+}
+
+/* upload animation */
+.upload-zone-animated {
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+  animation: uploadPulse 3s ease-in-out infinite;
+}
+@keyframes uploadPulse {
+  0%, 100% { border-color: rgba(91,95,239,0.25); }
+  50%       { border-color: rgba(91,95,239,0.55); }
+}
+.upload-zone-animated:hover {
+  border-color: #5B5FEF !important;
+  background: #F8F8FF !important;
+  transform: scale(1.01);
+  animation: none;
+}
+.upload-zone-animated.drag-over {
+  border-color: #5B5FEF !important;
+  background: #EEEFFE !important;
+  transform: scale(1.02);
+  animation: none;
+}
+
+/* subtle background motion — espace client */
+.client-bg-orb {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(90px);
+}
+.client-bg-orb-1 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(91,95,239,0.06) 0%, transparent 70%);
+  top: -100px; right: -100px;
+  animation: clientOrb1 20s ease-in-out infinite;
+}
+.client-bg-orb-2 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(0,201,167,0.05) 0%, transparent 70%);
+  bottom: 0; left: -80px;
+  animation: clientOrb2 26s ease-in-out infinite;
+}
+@keyframes clientOrb1 {
+  0%, 100% { transform: translate(0,0) scale(1); }
+  50%       { transform: translate(-40px, 60px) scale(1.1); }
+}
+@keyframes clientOrb2 {
+  0%, 100% { transform: translate(0,0) scale(1); }
+  50%       { transform: translate(50px,-40px) scale(1.08); }
+}
+
+/* KPI hero bloc animation */
+.kpi-hero-animate {
+  animation: kpiHeroIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: 0.1s;
+}
+@keyframes kpiHeroIn {
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Mobile — alléger */
+@media (max-width: 640px) {
+  .client-bg-orb { display: none; }
+  .card-reveal { animation-duration: 0.25s; }
+  .hover-card:hover { transform: none; box-shadow: none !important; }
+}
+
+</style>
+
+<script>
+function toggleFaq(i) {
+  var a = document.getElementById('faq-a-' + i);
+  var icon = a.previousElementSibling.querySelector('.faq-icon');
+  var isOpen = a.classList.contains('open');
+  document.querySelectorAll('.faq-a').forEach(function(el) { el.classList.remove('open'); });
+  document.querySelectorAll('.faq-icon').forEach(function(el) { el.textContent = '+'; el.style.transform = 'rotate(0deg)'; });
+  if (!isOpen) {
+    a.classList.add('open');
+    icon.textContent = '+';
+    icon.style.transform = 'rotate(45deg)';
+  }
+}
+</script>
+
+<!-- PRICING SECTION -->
+<section id="section-pricing" style="padding:100px 24px;background:#fff;">
+  <div style="max-width:600px;margin:0 auto;text-align:center;">
+    <div style="font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#999;margin-bottom:12px;">Tarifs</div>
+    <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(26px,3vw,40px);font-weight:700;color:#000;letter-spacing:-0.02em;margin-bottom:12px;">Simple. Transparent.<br>Rentable dès le 1er mois.</h2>
+    <p style="font-size:15px;color:#666;font-weight:300;line-height:1.7;margin-bottom:48px;">Vous économisez en moyenne 185€/mois grâce à measy.<br>L'abonnement vous coûte 12,99€. Le calcul est vite fait.</p>
+
+    <div style="background:#F5F5F7;border-radius:24px;padding:40px;margin-bottom:16px;text-align:left;position:relative;overflow:hidden;border:0.5px solid rgba(0,0,0,0.08);">
+      <div style="position:absolute;top:20px;right:20px;background:rgba(255,255,255,0.12);border-radius:100px;padding:5px 14px;font-size:11px;font-weight:600;color:#111;letter-spacing:0.08em;">⚡ 100 premiers</div>
+      <div style="font-size:11px;font-weight:600;color:#5B5FEF;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:16px;">Early Adopter</div>
+      <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:6px;">
+        <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:56px;font-weight:800;color:#111;letter-spacing:-0.03em;line-height:1;">12,99€</span>
+        <span style="font-size:16px;color:#666;">/mois</span>
+      </div>
+      <div style="font-size:13px;color:#666;margin-bottom:32px;font-weight:300;">Prix bloqué à vie · Sans engagement · 1er rapport offert</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:32px;">
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:#222;"><span style="color:#5B5FEF;font-weight:700;">✓</span> Rapport mensuel complet</div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:#222;"><span style="color:#5B5FEF;font-weight:700;">✓</span> Comparatif tous vos fournisseurs</div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:#222;"><span style="color:#5B5FEF;font-weight:700;">✓</span> Évolution des prix mois par mois</div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:#222;"><span style="color:#5B5FEF;font-weight:700;">✓</span> Marges brutes par produit</div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:#222;"><span style="color:#5B5FEF;font-weight:700;">✓</span> Espace client personnel</div>
+      </div>
+      <button onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})" style="width:100%;padding:16px;background:#5B5FEF;color:#111;font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700;border-radius:12px;border:none;cursor:pointer;">Démarrer gratuitement →</button>
+    </div>
+
+    <div style="background:#F9F9F9;border-radius:16px;padding:24px 28px;border:0.5px solid rgba(0,0,0,0.07);display:flex;justify-content:space-between;align-items:center;opacity:0.6;">
+      <div>
+        <div style="font-size:11px;font-weight:600;color:#999;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;">Tarif standard · Après les 100 premiers</div>
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:700;color:#999;letter-spacing:-0.02em;">49€ <span style="font-size:14px;font-weight:400;">/mois</span></div>
+      </div>
+      <div style="background:#E5E5E5;border-radius:8px;padding:6px 14px;font-size:12px;color:#888;font-weight:500;">Bientôt</div>
+    </div>
+
+    <div style="margin-top:24px;font-size:13px;color:#999;line-height:1.7;">
+      Vous économisez en moyenne <strong style="color:#000;">185€/mois</strong> grâce à measy.<br>
+      Pour 12,99€, vous gagnez <strong style="color:#16A34A;">172€ nets chaque mois.</strong>
+    </div>
+  </div>
+</section>
+
+
+
+
+
+
+
+
+<!-- MODALS -->
+<div id="modal-overlay" onclick="closeModal()" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:999;backdrop-filter:blur(4px);"></div>
+<div id="modal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1000;width:90%;max-width:480px;background:#fff;border-radius:24px;padding:40px;box-shadow:0 32px 80px rgba(0,0,0,0.2);">
+  <button onclick="closeModal()" style="position:absolute;top:16px;right:20px;background:none;border:none;font-size:20px;cursor:pointer;color:#9090A0;">✕</button>
+  <div id="modal-icon" style="font-size:40px;margin-bottom:16px;"></div>
+  <div id="modal-type" style="font-size:10px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#5B5FEF;margin-bottom:8px;"></div>
+  <h3 id="modal-title" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:700;line-height:1.3;margin-bottom:12px;color:#0D0D12;"></h3>
+  <p id="modal-desc" style="font-size:14px;color:#9090A0;line-height:1.7;font-weight:300;margin-bottom:24px;"></p>
+  <div id="modal-stat" style="background:#E6FBF7;border-radius:12px;padding:14px 18px;margin-bottom:24px;border-left:3px solid #00C9A7;font-size:13px;color:#0D0D12;font-weight:500;"></div>
+  <button onclick="closeModal();document.getElementById('cta').scrollIntoView({behavior:'smooth'})" style="width:100%;padding:14px;background:#5B5FEF;color:#111;font-family:DM Sans,sans-serif;font-size:14px;font-weight:700;border-radius:12px;border:none;cursor:pointer;">Deposer mes factures gratuitement →</button>
+</div>
+
+<!-- CONFIRMATION PAGE -->
+<div id="page-confirmation" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#F5F4F0;z-index:4000;overflow-y:auto;">
+  <div style="background:#fff;border-bottom:0.5px solid rgba(0,0,0,0.08);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:9px;">
+      <svg width="26" height="26" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="9" fill="#5B5FEF"/><path d="M9 23 L13 13 L18 20 L23 13 L27 23" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="27" cy="23" r="2" fill="#00C9A7"/></svg>
+      <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:700;color:#111;">measy</span>
+    </div>
+  </div>
+  <div style="max-width:520px;margin:80px auto;padding:0 24px;text-align:center;">
+    <div style="width:80px;height:80px;background:#E6FBF7;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 28px;">✅</div>
+    <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:32px;font-weight:700;color:#0D0D12;margin-bottom:12px;letter-spacing:-0.02em;">Factures reçues !</h2>
+    <p style="font-size:16px;color:#9090A0;line-height:1.7;font-weight:300;margin-bottom:32px;">Votre rapport measy est en cours de préparation. Vous le recevrez par email dans les <strong style="color:#0D0D12;font-weight:600;">24 heures</strong>.</p>
+    <div style="background:#fff;border-radius:20px;padding:28px;border:1px solid rgba(0,0,0,0.06);margin-bottom:24px;text-align:left;">
+      <div style="font-size:10px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#5B5FEF;margin-bottom:16px;">Ce qui vous attend</div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;gap:12px;font-size:14px;color:#0D0D12;">
+          <span style="width:32px;height:32px;background:#EEEFFE;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">💰</span>
+          Économies détectées en euros, produit par produit
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;font-size:14px;color:#0D0D12;">
+          <span style="width:32px;height:32px;background:#E6FBF7;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">📊</span>
+          Comparatif de vos fournisseurs sur chaque produit
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;font-size:14px;color:#0D0D12;">
+          <span style="width:32px;height:32px;background:#FBF3E3;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">📈</span>
+          Évolution des prix sur votre période
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;font-size:14px;color:#0D0D12;">
+          <span style="width:32px;height:32px;background:#F0EEE8;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">🧾</span>
+          Marges brutes par produit de votre carte
+        </div>
+      </div>
+    </div>
+    <div style="background:#5B5FEF;border-radius:16px;padding:20px 24px;margin-bottom:24px;text-align:left;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#666;margin-bottom:6px;">Offre early adopter</div>
+      <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:700;color:#111;margin-bottom:4px;">Votre 1er rapport est offert 🎁</div>
+      <div style="font-size:13px;color:#555;font-weight:300;">Ensuite, continuez à économiser pour seulement <strong style="color:#00C9A7;font-weight:700;">12,99€/mois</strong> — prix bloqué à vie pour les 100 premiers.</div>
+    </div>
+    <button onclick="openPage('home')" style="background:#0D0D12;color:#111;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:600;padding:14px 28px;border-radius:100px;border:none;cursor:pointer;">Retour au site</button>
+  </div>
+</div>
+
+<!-- PRICING PAGE -->
+<div id="page-pricing" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#F5F4F0;z-index:4000;overflow-y:auto;">
+  <div style="background:#0D0D12;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;">
+    <div style="display:flex;align-items:center;gap:9px;">
+      <svg width="26" height="26" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="9" fill="#5B5FEF"/><path d="M9 23 L13 13 L18 20 L23 13 L27 23" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="27" cy="23" r="2" fill="#00C9A7"/></svg>
+      <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:700;color:#111;">measy</span>
+    </div>
+    <button onclick="openPage('home')" style="background:rgba(255,255,255,0.08);border:none;color:#555;font-size:12px;font-weight:500;padding:7px 14px;border-radius:100px;cursor:pointer;">✕ Fermer</button>
+  </div>
+  <div style="max-width:600px;margin:60px auto;padding:0 24px;">
+    <div style="text-align:center;margin-bottom:48px;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#5B5FEF;margin-bottom:12px;">Tarifs</div>
+      <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:36px;font-weight:700;color:#0D0D12;letter-spacing:-0.02em;margin-bottom:12px;">Simple. Transparent.<br><em style="font-style:italic;color:#5B5FEF;">Rentable dès le 1er mois.</em></h2>
+      <p style="font-size:15px;color:#9090A0;font-weight:300;line-height:1.7;">Vous économisez en moyenne 185€/mois grâce à measy.<br>L'abonnement vous coûte 12,99€. Le calcul est vite fait.</p>
+    </div>
+    <!-- EARLY ADOPTER CARD -->
+    <div style="background:#5B5FEF;border-radius:24px;padding:36px;margin-bottom:16px;position:relative;overflow:hidden;">
+      <div style="position:absolute;top:-40px;right:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,0.06);"></div>
+      <div style="display:inline-block;background:rgba(255,255,255,0.15);border-radius:100px;padding:5px 14px;font-size:11px;font-weight:700;color:#111;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:20px;">⚡ Offre Early Adopter · 100 premiers</div>
+      <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:8px;">
+        <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:52px;font-weight:700;color:#111;line-height:1;letter-spacing:-0.03em;">12,99€</span>
+        <span style="font-size:16px;color:#555;">/mois</span>
+      </div>
+      <div style="font-size:13px;color:#555;margin-bottom:28px;font-weight:300;">Prix bloqué à vie · Sans engagement · 1er rapport offert</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:28px;">
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:#222;">
+          <span style="color:#00C9A7;font-weight:700;">✓</span> Rapport mensuel complet
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:#222;">
+          <span style="color:#00C9A7;font-weight:700;">✓</span> Comparatif tous vos fournisseurs
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:#222;">
+          <span style="color:#00C9A7;font-weight:700;">✓</span> Évolution des prix mois par mois
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:#222;">
+          <span style="color:#00C9A7;font-weight:700;">✓</span> Marges brutes par produit
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:#222;">
+          <span style="color:#00C9A7;font-weight:700;">✓</span> Espace client personnel
+        </div>
+      </div>
+      <button onclick="openPage('home');setTimeout(function(){document.getElementById('cta').scrollIntoView({behavior:'smooth'})},100)" style="width:100%;padding:16px;background:#00C9A7;color:#0D0D12;font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700;border-radius:12px;border:none;cursor:pointer;">Démarrer gratuitement →</button>
+    </div>
+    <!-- FUTURE PRICE -->
+    <div style="background:#fff;border-radius:16px;padding:24px 28px;border:1px solid rgba(0,0,0,0.06);opacity:0.6;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#9090A0;margin-bottom:6px;">Tarif standard · Après les 100 premiers</div>
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:700;color:#9090A0;letter-spacing:-0.02em;">49€ <span style="font-size:14px;font-weight:400;">/mois</span></div>
+        </div>
+        <div style="background:#F0EEE8;border-radius:10px;padding:8px 14px;font-size:12px;color:#9090A0;font-weight:500;">Bientôt</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:24px;font-size:12px;color:#9090A0;line-height:1.6;">
+      Vous économisez en moyenne <strong style="color:#0D0D12;">185€/mois</strong> grâce à measy.<br>
+      Pour 12,99€, vous gagnez <strong style="color:#00C9A7;">172€ nets chaque mois.</strong>
+    </div>
+  </div>
+</div>
+
+<!-- MENTIONS LEGALES -->
+<div id="page-legal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#fff;z-index:4000;overflow-y:auto;">
+  <div style="background:#0D0D12;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;">
+    <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:700;color:#111;">measy</span>
+    <button onclick="openPage('home')" style="background:rgba(255,255,255,0.08);border:none;color:#555;font-size:12px;font-weight:500;padding:7px 14px;border-radius:100px;cursor:pointer;">✕ Fermer</button>
+  </div>
+  <div style="max-width:680px;margin:48px auto;padding:0 24px 80px;">
+    <h1 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:32px;font-weight:700;color:#0D0D12;margin-bottom:8px;">Mentions légales & CGU</h1>
+    <p style="font-size:13px;color:#9090A0;margin-bottom:40px;">Dernière mise à jour : mars 2026</p>
+    <div style="font-size:14px;color:#444;line-height:1.8;font-weight:300;">
+      <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:700;color:#0D0D12;margin:28px 0 10px;">Éditeur du site</h3>
+      <p>measy est un service édité par un entrepreneur individuel basé à Grenoble, France. Contact : <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="f5969a9b81949681b5989094868cdb9387">[email&#160;protected]</a></p>
+      <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:700;color:#0D0D12;margin:28px 0 10px;">Objet du service</h3>
+      <p>measy est un service d'analyse de factures fournisseurs destiné aux professionnels de la restauration. Le service consiste à analyser les factures transmises par le client, à comparer les prix entre fournisseurs et à produire un rapport d'économies potentielles.</p>
+      <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:700;color:#0D0D12;margin:28px 0 10px;">Données personnelles & confidentialité</h3>
+      <p>Les données transmises (factures, coordonnées) sont utilisées exclusivement pour la production du rapport measy. Elles ne sont ni revendues, ni partagées avec des tiers. Conformément au RGPD, vous disposez d'un droit d'accès, de rectification et de suppression de vos données en contactant <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="fd9e9293899c9e89bd90989c8e84d39b8f">[email&#160;protected]</a>.</p>
+      <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:700;color:#0D0D12;margin:28px 0 10px;">Confidentialité des factures</h3>
+      <p>Les factures transmises sont strictement confidentielles. measy s'engage à ne pas divulguer les informations commerciales contenues dans ces documents à des tiers.</p>
+      <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:700;color:#0D0D12;margin:28px 0 10px;">Conditions d'utilisation</h3>
+      <p>L'utilisation du service implique l'acceptation des présentes conditions. Le premier rapport est fourni gratuitement. La continuité du service est soumise à un abonnement mensuel. measy se réserve le droit de modifier ses tarifs avec un préavis de 30 jours.</p>
+      <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:700;color:#0D0D12;margin:28px 0 10px;">Hébergement</h3>
+      <p>Ce site est hébergé par Netlify, Inc. — 512 2nd Street, Suite 200, San Francisco, CA 94107, USA.</p>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 404 -->
+<div id="page-404" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#0D0D12;z-index:4000;overflow-y:auto;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:40px;">
+  <svg width="48" height="48" viewBox="0 0 36 36" fill="none" style="margin:0 auto 24px;">
+    <rect width="36" height="36" rx="9" fill="#5B5FEF"/>
+    <path d="M9 23 L13 13 L18 20 L23 13 L27 23" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="27" cy="23" r="2" fill="#00C9A7"/>
+  </svg>
+  <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:80px;font-weight:700;color:#5B5FEF;line-height:1;margin-bottom:8px;">404</div>
+  <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:700;color:#111;margin-bottom:12px;">Cette page n'existe pas.</h2>
+  <p style="font-size:14px;color:#5B5FEF;font-weight:300;margin-bottom:32px;max-width:320px;line-height:1.6;">Par contre, vos fournisseurs vous font peut-être payer trop cher. On peut vérifier ça.</p>
+  <button onclick="document.getElementById('page-404').style.display='none'" style="background:#5B5FEF;color:#111;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:600;padding:14px 28px;border-radius:100px;border:none;cursor:pointer;">Retour à l'accueil →</button>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// Show confirmation after Tally submit
+window.addEventListener('message', function(e) {
+  if (e.data && e.data.type === 'tally-form-submitted') {
+    openPage('page-confirmation');
+  }
+});
+</script>
+
+<script>
+var modals={fastfood:{icon:"🍔",type:"Fast-food",title:"Volumes élevés = économies maximales.",desc:"Vous commandez les mêmes produits chaque semaine. Le moindre écart de prix se multiplie par vos volumes. measy détecte ces écarts et vous dit exactement combien vous perdez.",stat:"💰 Nos clients fast-food récupèrent en moyenne 400 € / mois dès le premier rapport."},restaurant:{icon:"🍝",type:"Restaurant traditionnel",title:"Carte variée, nombreux fournisseurs : on compare tout.",desc:"Vous achetez auprès de 3, 4, 5 fournisseurs différents. Impossible de tout suivre à la main. measy centralise tout et vous montre où chaque produit est le moins cher.",stat:"💰 En moyenne 23% de surcoût détecté sur les achats multi-fournisseurs."},brasserie:{icon:"🥗",type:"Brasserie & café",title:"Boissons, épicerie, frais : les prix changent sans prévenir.",desc:"Les prix des boissons et de l épicerie fluctuent régulièrement. measy suit ces évolutions pour vous et vous alerte quand un fournisseur devient plus compétitif.",stat:"💰 Eau, sodas, cafés : jusqu à 26% de baisse détectée sur certains produits."},franchise:{icon:"🏪",type:"Franchise",title:"Multi-sites ? On consolide tout en un seul rapport.",desc:"Vous gérez plusieurs établissements avec des fournisseurs différents. measy agrège tout et vous donne une vision consolidée des économies possibles sur l ensemble de vos sites.",stat:"💰 Sur 3 sites, les économies détectées sont multipliées par 3."},pizzeria:{icon:"🍕",type:"Pizzeria & snack",title:"Achats réguliers, variations fréquentes : on les surveille pour vous.",desc:"Farine, tomates, fromage, huile... vous achetez les mêmes ingrédients chaque semaine. Les prix varient souvent sans que vous le sachiez. measy vous dit quand et où acheter moins cher.",stat:"💰 Sur les ingrédients récurrents, nos clients récupèrent en moyenne 185 € / mois."}};
+function openModal(t){var m=modals[t];document.getElementById("modal-icon").textContent=m.icon;document.getElementById("modal-type").textContent=m.type;document.getElementById("modal-title").textContent=m.title;document.getElementById("modal-desc").textContent=m.desc;document.getElementById("modal-stat").textContent=m.stat;document.getElementById("modal").style.display="block";document.getElementById("modal-overlay").style.display="block";document.body.style.overflow="hidden";}
+function closeModal(){document.getElementById("modal").style.display="none";document.getElementById("modal-overlay").style.display="none";document.body.style.overflow="";}
+</script>
+
+
+
+
+<section class="cta-section" id="cta">
+  <div class="section-eyebrow" style="color:#666">Commencer maintenant</div>
+  <h2 class="section-title">Déposez vos factures.<br>On s'occupe du reste.</h2>
+  <p class="section-sub">Gratuit pour votre premier rapport. Aucun engagement.</p>
+  <div class="form-wrap" style="padding:0;overflow:hidden;max-width:600px;">
+    <iframe data-tally-src="https://tally.so/embed/OD0Vx8?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1" loading="lazy" width="100%" height="450" frameborder="0" marginheight="0" marginwidth="0" title="Déposez vos factures measy"></iframe>
+    <script>var d=document,w="https://tally.so/widgets/embed.js",v=function(){"undefined"!=typeof Tally?Tally.loadEmbeds():d.querySelectorAll("iframe[data-tally-src]:not([src])").forEach((function(e){e.src=e.dataset.tallySrc}))};if("undefined"!=typeof Tally)v();else if(d.querySelector('script[src="'+w+'"]')==null){var s=d.createElement("script");s.src=w,s.onload=v,s.onerror=v,d.body.appendChild(s);}</script>
+    <div class="form-note" style="padding:12px 24px 16px;">✓ Résultat sous 24h · ✓ 100% confidentiel · ✓ Sans engagement</div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">
+    <svg width="24" height="24" viewBox="0 0 36 36" fill="none">
+      <rect width="36" height="36" rx="9" fill="#5B5FEF"/>
+      <path d="M9 23 L13 13 L18 20 L23 13 L27 23" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="27" cy="23" r="2" fill="#00C9A7"/>
+    </svg>
+    <span class="footer-word">measy</span>
+  </div>
+  <div class="footer-tagline">Vos fournisseurs vous coûtent trop cher. On vous le prouve.</div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+    <div style="display:flex;gap:16px;">
+      <button onclick="document.getElementById('section-pricing').scrollIntoView({behavior:'smooth'})" style="background:none;border:none;color:#999;font-size:12px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;">Tarifs</button>
+      <button onclick="openPage('page-legal')" style="background:none;border:none;color:#999;font-size:12px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;">Mentions légales</button>
+    </div>
+    <div class="footer-copy">© 2026 measy · Grenoble, France</div>
+  </div>
+</footer>
+
+
+
+<!-- MODAL CLIENT -->
+<div id="modal-client" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(13,13,18,0.85);z-index:2000;backdrop-filter:blur(8px);align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:24px;padding:48px 40px;width:90%;max-width:420px;text-align:center;position:relative;box-shadow:0 32px 80px rgba(0,0,0,0.3);">
+    
+    <svg width="40" height="40" viewBox="0 0 36 36" fill="none" style="margin:0 auto 20px;">
+      <rect width="36" height="36" rx="9" fill="#5B5FEF"/>
+      <path d="M9 23 L13 13 L18 20 L23 13 L27 23" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="27" cy="23" r="2" fill="#00C9A7"/>
+    </svg>
+    <div style="font-size:10px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#5B5FEF;margin-bottom:10px;">Espace client</div>
+    <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:700;color:#0D0D12;margin-bottom:8px;">Accéder à mon rapport</h3>
+    <p style="font-size:13px;color:#9090A0;font-weight:300;line-height:1.6;margin-bottom:24px;">Connectez-vous avec votre nom d'utilisateur et mot de passe.</p>
+    <input id="login-username" type="text" placeholder="Nom d'utilisateur" autocomplete="username" style="width:100%;padding:14px 18px;border:1.5px solid #EDEAE4;border-radius:12px;font-size:15px;font-family:'Plus Jakarta Sans',sans-serif;outline:none;margin-bottom:10px;transition:border 0.2s;box-sizing:border-box;" onfocus="this.style.borderColor='#5B5FEF'" onblur="this.style.borderColor='#EDEAE4'" onkeydown="if(event.key==='Enter')loginClient()">
+    <input id="login-password" type="password" placeholder="Mot de passe" autocomplete="current-password" style="width:100%;padding:14px 18px;border:1.5px solid #EDEAE4;border-radius:12px;font-size:15px;font-family:'Plus Jakarta Sans',sans-serif;outline:none;margin-bottom:12px;transition:border 0.2s;box-sizing:border-box;" onfocus="this.style.borderColor='#5B5FEF'" onblur="this.style.borderColor='#EDEAE4'" onkeydown="if(event.key==='Enter')loginClient()">
+    <div id="login-error" style="display:none;font-size:12px;color:#E05252;margin-bottom:12px;text-align:left;padding:8px 12px;background:#FFF0F0;border-radius:8px;">Nom d'utilisateur ou mot de passe incorrect.</div>
+    <button id="btn-login" onclick="loginClient()" style="width:100%;padding:14px;background:#5B5FEF;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;border-radius:12px;border:none;cursor:pointer;transition:opacity 0.2s;">Accéder à mon rapport →</button>
+    <p style="font-size:11px;color:#9090A0;margin-top:16px;font-weight:300;">Vos identifiants vous ont été transmis par measy.</p>
+  </div>
+</div>
+
+<!-- PAGE RAPPORT CLIENT -->
+<div id="page-client" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#F7F7F8;z-index:3000;overflow-y:auto;font-family:'Plus Jakarta Sans',sans-serif;">
+<!-- subtle background motion -->
+<div class="client-bg-orb client-bg-orb-1"></div>
+<div class="client-bg-orb client-bg-orb-2"></div>
+
+<!-- CLIENT TOPBAR -->
+<div style="background:#fff;border-bottom:0.5px solid rgba(0,0,0,0.08);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+      <rect width="36" height="36" rx="9" fill="#5B5FEF"/>
+      <path d="M9 23 L13 13 L18 20 L23 13 L27 23" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="27" cy="23" r="2" fill="#00C9A7"/>
+    </svg>
+    <span style="font-size:17px;font-weight:700;color:#111;letter-spacing:-0.02em;">measy</span>
+    <span style="font-size:11px;font-weight:500;color:#999;padding-left:10px;margin-left:6px;border-left:1px solid #eee;" id="client-nom">Mon rapport</span>
+  </div>
+  <button onclick="logoutClient()" style="background:none;border:1px solid rgba(229,82,82,0.25);color:#E05252;font-size:13px;font-weight:600;padding:8px 18px;border-radius:100px;cursor:pointer;">Se déconnecter</button>
+</div>
+
+<!-- CLIENT SECTION HERO -->
+<div style="background:#fff;border-bottom:0.5px solid rgba(0,0,0,0.07);padding:28px 32px 0;">
+
+  <!-- Restaurant info -->
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:24px;">
+    <div>
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#999;margin-bottom:6px;">Votre restaurant</div>
+      <div style="font-size:26px;font-weight:800;color:#000;letter-spacing:-0.02em;line-height:1;" id="client-nom-hero">SMAWLS Grenoble</div>
+      <div style="font-size:13px;color:#888;margin-top:5px;font-weight:400;" id="client-periode">Données réelles · 02 jan → 16 mars 2026</div>
+    </div>
+    <div class="kpi-hero-animate" style="background:linear-gradient(135deg,#5B5FEF,#7B7FF5);border-radius:16px;padding:18px 24px;text-align:right;min-width:160px;">
+      <div style="font-size:11px;font-weight:600;color:rgba(255,255,255,0.7);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;">Économies détectées</div>
+      <div style="font-size:32px;font-weight:800;color:#fff;letter-spacing:-0.02em;line-height:1;" id="client-eco">462 €</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.7);margin-top:4px;" id="client-eco-mois">↗ 185 € / mois</div>
+    </div>
+  </div>
+
+  <!-- KPI strip -->
+  <div style="display:flex;gap:0;border-top:0.5px solid rgba(0,0,0,0.07);margin:0 -32px;">
+    <div style="flex:1;padding:16px 24px;border-right:0.5px solid rgba(0,0,0,0.07);">
+      <div style="font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#aaa;margin-bottom:6px;">Économies totales</div>
+      <div style="font-size:22px;font-weight:700;color:#16A34A;" id="client-kpi-eco">462 €</div>
+      <div style="font-size:11px;color:#aaa;margin-top:2px;">TTC sur la période</div>
+    </div>
+    <div style="flex:1;padding:16px 24px;border-right:0.5px solid rgba(0,0,0,0.07);">
+      <div style="font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#aaa;margin-bottom:6px;">Par mois</div>
+      <div style="font-size:22px;font-weight:700;color:#5B5FEF;" id="client-kpi-mois">185 €</div>
+      <div style="font-size:11px;color:#aaa;margin-top:2px;">en moyenne</div>
+    </div>
+    <div style="flex:1;padding:16px 24px;border-right:0.5px solid rgba(0,0,0,0.07);">
+      <div style="font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#aaa;margin-bottom:6px;">Total payé</div>
+      <div style="font-size:22px;font-weight:700;color:#111;" id="client-kpi-paye">1 851 €</div>
+      <div style="font-size:11px;color:#aaa;margin-top:2px;">sur la période</div>
+    </div>
+    <div style="flex:1;padding:16px 24px;">
+      <div style="font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#aaa;margin-bottom:6px;">Surcoût détecté</div>
+      <div style="font-size:22px;font-weight:700;color:#E05252;" id="client-kpi-surcout">+25%</div>
+      <div style="font-size:11px;color:#aaa;margin-top:2px;">vs meilleur prix</div>
+    </div>
+  </div>
+
+  <!-- CLIENT NAV -->
+  <div style="display:flex;gap:0;margin:0 -32px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;">
+    <div onclick="showClientPanel('eco',this)" class="ctab active-ctab" style="display:flex;align-items:center;gap:8px;padding:16px 24px;font-size:14px;font-weight:600;color:#5B5FEF;cursor:pointer;border-bottom:2px solid #5B5FEF;white-space:nowrap;background:transparent;transition:all 0.15s;">
+      <span style="font-size:18px;">💰</span> Économies
+    </div>
+    <div onclick="showClientPanel('evo',this)" class="ctab" style="display:flex;align-items:center;gap:8px;padding:16px 24px;font-size:14px;font-weight:500;color:#888;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;background:transparent;transition:all 0.15s;">
+      <span style="font-size:18px;">📈</span> Évolution prix
+    </div>
+    <div onclick="showClientPanel('marges',this)" class="ctab" style="display:flex;align-items:center;gap:8px;padding:16px 24px;font-size:14px;font-weight:500;color:#888;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;background:transparent;transition:all 0.15s;">
+      <span style="font-size:18px;">📊</span> Mes marges
+    </div>
+    <div onclick="showClientPanel('factures',this)" class="ctab" style="display:flex;align-items:center;gap:8px;padding:16px 24px;font-size:14px;font-weight:500;color:#888;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;background:transparent;transition:all 0.15s;">
+      <span style="font-size:18px;">📂</span> Envoyer factures
+    </div>
+    <div onclick="showClientPanel('compta',this)" class="ctab" style="display:flex;align-items:center;gap:8px;padding:16px 24px;font-size:14px;font-weight:500;color:#888;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;background:transparent;transition:all 0.15s;">
+      <span style="font-size:18px;">🎯</span> Tableau de bord
+    </div>
+  </div>
+
+</div>
+
+<!-- CONTENT AREA -->
+<div style="max-width:960px;margin:0 auto;padding:32px 24px;">
+
+  <!-- ECONOMIES PAGE -->
+  <div id="cpanel-eco" style="display:block;">
+    <div style="margin-bottom:28px;">
+      <h2 style="font-size:24px;font-weight:800;color:#000;letter-spacing:-0.02em;margin-bottom:6px;">Vos économies détectées</h2>
+      <p style="font-size:15px;color:#666;font-weight:400;">Produits que vous achetez trop cher — et où les commander moins cher.</p>
+    </div>
+
+    <div class="anim-card" style="background:#F0FDF4;border-radius:14px;padding:18px 20px;border:1px solid #BBF7D0;margin-bottom:24px;display:flex;align-items:flex-start;gap:12px;">
+      <span style="font-size:20px;flex-shrink:0;">💡</span>
+      <div style="font-size:14px;color:#166534;line-height:1.7;">
+        <strong>measy a détecté</strong> que sur 4 produits achetés chez Metro, vous auriez économisé <strong>462 € TTC</strong> en les commandant chez Central D ou Khadispal.
+      </div>
+    </div>
+
+    <div class="anim-card" style="background:#fff;border-radius:16px;border:0.5px solid rgba(0,0,0,0.08);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
+      <div style="padding:18px 22px;border-bottom:0.5px solid rgba(0,0,0,0.07);display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:15px;font-weight:700;color:#111;">Économies par produit</div>
+        <div style="font-size:12px;font-weight:500;color:#5B5FEF;background:#EEEFFE;padding:4px 12px;border-radius:100px;">4 produits analysés</div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;min-width:500px;">
+          <thead>
+            <tr style="background:#FAFAFA;">
+              <th style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#aaa;padding:12px 16px;text-align:left;">Produit</th>
+              <th style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#aaa;padding:12px 16px;text-align:left;">Prix payé</th>
+              <th style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#aaa;padding:12px 16px;text-align:left;">Meilleur prix</th>
+              <th style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#aaa;padding:12px 16px;text-align:left;">Économie</th>
+              <th style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#aaa;padding:12px 16px;text-align:left;">Chez qui</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-produits"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- EVOLUTION PAGE -->
+  <div id="cpanel-evo" style="display:none;">
+    <div style="margin-bottom:28px;">
+      <h2 style="font-size:24px;font-weight:800;color:#000;letter-spacing:-0.02em;margin-bottom:6px;">Évolution des prix</h2>
+      <p style="font-size:15px;color:#666;">Hausses et baisses détectées sur vos produits entre les périodes.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+      <div class="hover-card anim-card" style="background:#FFF8F8;border-radius:14px;padding:20px;border:1px solid #FECACA;">
+        <div style="font-size:11px;font-weight:600;color:#E05252;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;">⚠️ Hausses détectées</div>
+        <div style="font-size:28px;font-weight:800;color:#E05252;">2</div>
+        <div style="font-size:13px;color:#888;margin-top:4px;">produits en hausse</div>
+      </div>
+      <div class="hover-card anim-card" style="background:#F0FDF4;border-radius:14px;padding:20px;border:1px solid #BBF7D0;">
+        <div style="font-size:11px;font-weight:600;color:#16A34A;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;">✅ Baisses détectées</div>
+        <div style="font-size:28px;font-weight:800;color:#16A34A;">3</div>
+        <div style="font-size:13px;color:#888;margin-top:4px;">produits en baisse</div>
+      </div>
+    </div>
+
+    <div style="background:#fff;border-radius:16px;border:0.5px solid rgba(0,0,0,0.08);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
+      <div style="padding:18px 22px;border-bottom:0.5px solid rgba(0,0,0,0.07);font-size:15px;font-weight:700;color:#111;">Détail des évolutions</div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;min-width:400px;">
+          <thead>
+            <tr style="background:#FAFAFA;">
+              <th style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#aaa;padding:12px 16px;text-align:left;">Produit</th>
+              <th style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#aaa;padding:12px 16px;text-align:left;">Évolution</th>
+              <th style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#aaa;padding:12px 16px;text-align:left;">Impact</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-evolution"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MARGES PAGE -->
+  <div id="cpanel-marges" style="display:none;">
+    <div style="margin-bottom:28px;">
+      <h2 style="font-size:24px;font-weight:800;color:#000;letter-spacing:-0.02em;margin-bottom:6px;">Mes marges</h2>
+      <p style="font-size:15px;color:#666;">Rentabilité de chaque produit de votre carte.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;">
+      <div class="anim-card" style="background:#fff;border-radius:14px;padding:20px;border:0.5px solid rgba(0,0,0,0.08);">
+        <div style="font-size:11px;font-weight:600;color:#aaa;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;">Marge moyenne</div>
+        <div style="font-size:28px;font-weight:800;color:#16A34A;">71,9%</div>
+        <div style="font-size:13px;color:#888;margin-top:4px;">sur les produits complets</div>
+      </div>
+      <div class="anim-card" style="background:#fff;border-radius:14px;padding:20px;border:0.5px solid rgba(0,0,0,0.08);">
+        <div style="font-size:11px;font-weight:600;color:#aaa;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;">Top marge</div>
+        <div style="font-size:28px;font-weight:800;color:#5B5FEF;">85%</div>
+        <div style="font-size:13px;color:#888;margin-top:4px;">x6 Onion Rings</div>
+      </div>
+      <div class="hover-card anim-card" style="background:#FBF3E3;border-radius:14px;padding:20px;border:1px solid #FDE68A;">
+        <div style="font-size:11px;font-weight:600;color:#C9922A;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;">À surveiller</div>
+        <div style="font-size:28px;font-weight:800;color:#C9922A;">4</div>
+        <div style="font-size:13px;color:#888;margin-top:4px;">produits sous 65%</div>
+      </div>
+    </div>
+
+    <div style="background:#fff;border-radius:16px;border:0.5px solid rgba(0,0,0,0.08);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
+      <div style="padding:18px 22px;border-bottom:0.5px solid rgba(0,0,0,0.07);font-size:15px;font-weight:700;color:#111;">Détail des marges</div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;min-width:400px;">
+          <thead>
+            <tr style="background:#FAFAFA;">
+              <th style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#aaa;padding:12px 16px;text-align:left;">Produit</th>
+              <th style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#aaa;padding:12px 16px;text-align:left;">Prix vente</th>
+              <th style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#aaa;padding:12px 16px;text-align:left;">Taux marge</th>
+              <th style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#aaa;padding:12px 16px;text-align:left;">Statut</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-marges"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- FACTURES PAGE -->
+  <div id="cpanel-factures" style="display:none;">
+    <div style="margin-bottom:32px;">
+      <h2 style="font-size:24px;font-weight:800;color:#000;letter-spacing:-0.02em;margin-bottom:6px;">Envoyer mes factures</h2>
+      <p style="font-size:15px;color:#666;">Déposez vos nouvelles factures pour que measy mette à jour votre rapport.</p>
+    </div>
+
+    <div style="max-width:560px;">
+      <div style="background:#fff;border-radius:20px;border:0.5px solid rgba(0,0,0,0.08);padding:36px;box-shadow:0 2px 12px rgba(0,0,0,0.04);">
+        <div class="upload-zone-animated" style="border:2px dashed rgba(91,95,239,0.25);border-radius:16px;padding:32px;text-align:center;margin-bottom:20px;"><div style="font-size:40px;margin-bottom:12px;">📂</div><div style="font-size:14px;font-weight:600;color:#333;margin-bottom:4px;">Glissez vos factures ici</div><div style="font-size:13px;color:#aaa;">ou cliquez sur le bouton ci-dessous</div></div>
+        <div style="display:none;">
+        <h3 style="font-size:17px;font-weight:700;color:#111;text-align:center;margin-bottom:8px;">Déposer vos factures</h3>
+        <p style="font-size:14px;color:#888;text-align:center;line-height:1.7;margin-bottom:28px;">PDF, photo ou scan. Metro, Central D, Khadispal ou tout autre fournisseur. On s'occupe du reste sous 24h.</p>
+        <a href="https://tally.so/r/OD0Vx8" target="_blank" style="display:block;text-align:center;background:#5B5FEF;color:#fff;font-size:15px;font-weight:700;padding:16px 28px;border-radius:12px;text-decoration:none;">Déposer mes factures →</a>
+        <div style="display:flex;justify-content:center;gap:20px;margin-top:20px;">
+          <div style="font-size:12px;color:#aaa;display:flex;align-items:center;gap:5px;"><span style="color:#16A34A;">✓</span> Sans engagement</div>
+          <div style="font-size:12px;color:#aaa;display:flex;align-items:center;gap:5px;"><span style="color:#16A34A;">✓</span> Résultat en 24h</div>
+          <div style="font-size:12px;color:#aaa;display:flex;align-items:center;gap:5px;"><span style="color:#16A34A;">✓</span> 100% confidentiel</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD PAGE -->
+  <div id="cpanel-compta" style="display:none;">
+    <div style="margin-bottom:28px;">
+      <h2 style="font-size:24px;font-weight:800;color:#000;letter-spacing:-0.02em;margin-bottom:6px;">Tableau de bord</h2>
+      <p style="font-size:15px;color:#666;">Vue synthèse de votre performance business.</p>
+    </div>
+
+    <!-- Charts row 1 -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+      <div style="background:#fff;border-radius:16px;border:0.5px solid rgba(0,0,0,0.08);padding:20px;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
+        <div style="font-size:12px;font-weight:700;color:#111;margin-bottom:4px;">CA mensuel 2025 & ratio courses</div>
+        <div style="font-size:11px;color:#aaa;margin-bottom:16px;">En milliers d'euros / % courses</div>
+        <div style="height:200px;position:relative;"><canvas id="cc1" style="height:200px!important;"></canvas></div>
+      </div>
+      <div style="background:#fff;border-radius:16px;border:0.5px solid rgba(0,0,0,0.08);padding:20px;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
+        <div style="font-size:12px;font-weight:700;color:#111;margin-bottom:4px;">Répartition des charges 2025</div>
+        <div style="font-size:11px;color:#aaa;margin-bottom:16px;">Total : 170 508 €</div>
+        <div style="height:200px;position:relative;"><canvas id="cc2" style="height:200px!important;"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Charts row 2 -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+      <div style="background:#fff;border-radius:16px;border:0.5px solid rgba(0,0,0,0.08);padding:20px;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
+        <div style="font-size:12px;font-weight:700;color:#111;margin-bottom:4px;">Marge brute — 2025 vs 2026</div>
+        <div style="font-size:11px;color:#aaa;margin-bottom:16px;">Janvier & Février comparés</div>
+        <div style="height:200px;position:relative;"><canvas id="cc3" style="height:200px!important;"></canvas></div>
+      </div>
+      <div style="background:#fff;border-radius:16px;border:0.5px solid rgba(0,0,0,0.08);padding:20px;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
+        <div style="font-size:12px;font-weight:700;color:#111;margin-bottom:4px;">Courses par famille</div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <button id="cctb0" onclick="ccSw(0)" style="font-size:11px;font-weight:600;padding:4px 12px;border-radius:100px;border:none;cursor:pointer;background:#f0efeb;color:#1a1a1a;">Janvier</button>
+          <button id="cctb1" onclick="ccSw(1)" style="font-size:11px;font-weight:600;padding:4px 12px;border-radius:100px;border:none;cursor:pointer;background:#fff;color:#666;">Février</button>
+        </div>
+        <div style="height:200px;position:relative;"><canvas id="cc4" style="height:200px!important;"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Note bar -->
+    <div style="background:#fff;border-radius:12px;border:0.5px solid rgba(0,0,0,0.08);padding:14px 20px;">
+      <div id="cc_nt" style="font-size:12px;color:#888;line-height:1.6;">Janvier 2026 — total tracé : 2 654 € sur 7 651 € de courses.</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+
+
+
+
+<script>
+// Dashboard charts - init when panel is shown
+function initDashboardCharts() {
+  if (typeof Chart === 'undefined') {
+    console.warn('[measy] Chart.js not loaded');
+    return;
+  }
+  // Destroy existing charts safely
+  ['cc1','cc2','cc3','cc4'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    try {
+      var existing = Chart.getChart(el);
+      if (existing) existing.destroy();
+    } catch(e) {}
+  });
+
+  new Chart(document.getElementById('cc1'),{
+    data:{
+      labels:['Jan','Fév','Mar','Avr','Mai','Juin*','Juil','Août','Sep','Oct','Nov','Déc'],
+      datasets:[
+        {type:'bar',label:'CA',data:[15554,17288,21663,18117,20077,20134,16399,18512,19426,19631,18705,17332],backgroundColor:'#85B7EB',yAxisID:'y',order:2},
+        {type:'line',label:'Ratio %',data:[47.3,58.2,62.3,42.2,44.5,null,43.0,28.8,45.2,42.0,37.9,39.9],borderColor:'#D85A30',backgroundColor:'rgba(216,90,48,0.06)',tension:0.4,yAxisID:'y2',pointRadius:3,pointBackgroundColor:'#D85A30',spanGaps:false,order:1}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{position:'left',ticks:{callback:function(v){return (v/1000).toFixed(0)+'k€'},font:{size:10}},grid:{color:'rgba(0,0,0,0.04)'}},
+        y2:{position:'right',min:0,max:80,ticks:{callback:function(v){return v+'%'},font:{size:10}},grid:{drawOnChartArea:false}},
+        x:{ticks:{font:{size:10},autoSkip:false,maxRotation:0},grid:{display:false}}
+      }
+    }
+  });
+
+  new Chart(document.getElementById('cc2'),{
+    type:'doughnut',
+    data:{labels:['Courses','Salaires','Plateformes','Factures div.','Loyer'],
+      datasets:[{data:[93568,32196,23041,16663,5040],backgroundColor:['#D85A30','#378ADD','#BA7517','#534AB7','#888780'],borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}}}
+  });
+
+  new Chart(document.getElementById('cc3'),{
+    type:'bar',
+    data:{labels:['Janvier','Février'],datasets:[
+      {label:'2025',data:[1634,753],backgroundColor:'#D3D1C7',borderRadius:4},
+      {label:'2026',data:[6392,4939],backgroundColor:'#639922',borderRadius:4}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{ticks:{callback:function(v){return v+'€'},font:{size:10}},grid:{color:'rgba(0,0,0,0.04)'}}}
+    }
+  });
+
+  var fL=['Frites','Pain','Fromages','Extras','Sauces','Boissons','Laitiers','Épicerie','Emballages'];
+  var fC=['#EF9F27','#7F77DD','#BA7517','#378ADD','#D4537E','#5DCAA5','#D85A30','#639922','#888780'];
+  var fD=[[607,709,273,93,358,63,69,192,291],[818,598,472,762,1152,453,204,220,316]];
+  var fN=[
+    'Janvier 2026 — total tracé : 2 654 € sur 7 651 € de courses.',
+    'Février 2026 — total tracé : 5 107 € sur 7 331 € de courses.'
+  ];
+
+  window._cc4 = new Chart(document.getElementById('cc4'),{
+    type:'bar',
+    data:{labels:fL,datasets:[{data:fD[0],backgroundColor:fC,borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      plugins:{legend:{display:false}},
+      scales:{x:{ticks:{callback:function(v){return v+'€'},font:{size:10}},grid:{color:'rgba(0,0,0,0.04)'}},y:{ticks:{font:{size:10}},grid:{display:false}}}
+    }
+  });
+
+  window._fD = fD;
+  window._fN = fN;
+}
+
+function ccSw(i) {
+  document.getElementById('cctb0').style.background = i===0 ? '#f0efeb' : '#fff';
+  document.getElementById('cctb0').style.color = i===0 ? '#1a1a1a' : '#666';
+  document.getElementById('cctb1').style.background = i===1 ? '#f0efeb' : '#fff';
+  document.getElementById('cctb1').style.color = i===1 ? '#1a1a1a' : '#666';
+  window._cc4.data.datasets[0].data = window._fD[i];
+  window._cc4.update();
+  document.getElementById('cc_nt').textContent = window._fN[i];
+}
+</script>
+
+<script>
+window.addEventListener('load', function() {
+  if (window.location.hash === '#confirmation') {
+    openPage('page-confirmation');
+    window.scrollTo(0,0);
+  }
+});
+window.addEventListener('hashchange', function() {
+  if (window.location.hash === '#confirmation') {
+    openPage('page-confirmation');
+    window.scrollTo(0,0);
+  }
+});
+</script>
+<script>
+(function() {
+  var el = document.getElementById('counter462');
+  if (!el) return;
+  var animated = false;
+  function animateCounter(target, duration) {
+    var start = null;
+    function step(timestamp) {
+      if (!start) start = timestamp;
+      var progress = Math.min((timestamp - start) / duration, 1);
+      var ease = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.floor(ease * target) + ' €';
+      if (progress < 1) requestAnimationFrame(step);
+      else el.textContent = target + ' €';
+    }
+    requestAnimationFrame(step);
+  }
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting && !animated) {
+        animated = true;
+        animateCounter(462, 1400);
+        observer.disconnect();
+      }
+    });
+  }, { threshold: 0.5 });
+  observer.observe(el);
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ============================================
+// NAVIGATION — History API SPA
+// ============================================
+
+// Pages gérées par la navigation
+var PAGES = ['page-client', 'page-pricing', 'page-legal', 'page-confirmation', 'page-404'];
+
+// openPage — affiche une page et pousse dans l'historique
+function openPage(pageId) {
+  // Cache toutes les pages overlay
+  PAGES.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+  // Ferme aussi le modal login
+  var modal = document.getElementById('modal-client');
+  if (modal) modal.style.display = 'none';
+
+  if (pageId === 'home' || !pageId) {
+    // Retour accueil
+    history.pushState({ page: 'home' }, '', window.location.pathname);
+    window.scrollTo(0, 0);
+  } else {
+    var el = document.getElementById(pageId);
+    if (!el) return;
+    el.style.display = 'block';
+    window.scrollTo(0, 0);
+    // history — pousse l'état
+    history.pushState({ page: pageId }, '', window.location.pathname + '#' + pageId);
+  }
+}
+
+// openModal — pour la modal login (pas une page full)
+function openModal() {
+  var modal = document.getElementById('modal-client');
+  if (modal) {
+    modal.style.display = 'flex';
+    history.pushState({ page: 'modal-client' }, '', window.location.pathname + '#login');
+  }
+}
+
+// popstate — bouton retour navigateur
+window.addEventListener('popstate', function(e) {
+  var state = e.state;
+
+  // Cache tout
+  PAGES.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+  var modal = document.getElementById('modal-client');
+  if (modal) modal.style.display = 'none';
+
+  if (!state || state.page === 'home') {
+    // Retour accueil — ne rien afficher de spécial
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  if (state.page === 'modal-client') {
+    if (modal) modal.style.display = 'flex';
+    return;
+  }
+
+  var el = document.getElementById(state.page);
+  if (el) {
+    el.style.display = 'block';
+    window.scrollTo(0, 0);
+  }
+});
+
+// Init — état initial home
+window.addEventListener('DOMContentLoaded', function() {
+  if (!history.state) {
+    history.replaceState({ page: 'home' }, '', window.location.pathname);
+  }
+});
+</script>
+<script>
+// ⚠️ Clé Supabase anon exposée côté front — normale, sécurité via RLS obligatoire
+const SUPA_URL = 'https://vfxohmrgedbhabbhsksr.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZmeG9obXJnZWRiaGFiYmhza3NyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxMDA5MzIsImV4cCI6MjA4OTY3NjkzMn0.AasVKzVwaIZ8vXjYYiqg5-mVovELviOoPA2Eeok9NfE';
+
+let _supa = null;
+function getSupa() {
+  if (!_supa) {
+    try {
+      // Session persistante activée — le client reste connecté entre les visites
+      _supa = supabase.createClient(SUPA_URL, SUPA_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: false
+        }
+      });
+    } catch(e) { console.error('Supabase init failed:', e); }
+  }
+  return _supa;
+}
+
+// restore session — vérifie au chargement si une session existe déjà
+window.addEventListener('DOMContentLoaded', async function() {
+  console.log('[measy] session restore start');
+  var sb = getSupa();
+  if (!sb) return;
+
+  try {
+    var res = await sb.auth.getSession();
+    var session = res.data && res.data.session;
+    if (session && session.user && session.user.id) {
+      console.log('[measy] session found:', session.user.id);
+      await loadClientData(session.user.id);
+    } else {
+      console.log('[measy] session not found');
+    }
+  } catch(e) {
+    console.warn('[measy] session restore error:', e.message);
+  }
+
+  // auth state change — écoute les changements d'état de connexion
+  sb.auth.onAuthStateChange(function(event, session) {
+    console.log('[measy] auth state change:', event);
+    if (event === 'SIGNED_OUT') {
+      // Retour à l'accueil propre
+      var pageCli = document.getElementById('page-client');
+      if (pageCli) pageCli.style.display = 'none';
+      try { history.pushState({ page: 'home' }, '', window.location.pathname); } catch(e) {}
+      console.log('[measy] signed out — home');
+    }
+  });
+});
+
+function closeLoginModal() {
+  var modal = document.getElementById('modal-client');
+  if (modal) modal.style.display = 'none';
+  var errEl = document.getElementById('login-error');
+  if (errEl) errEl.style.display = 'none';
+  var u = document.getElementById('login-username');
+  var p = document.getElementById('login-password');
+  if (u) u.value = '';
+  if (p) p.value = '';
+  // history — retour accueil
+  if (history.state && history.state.page === 'modal-client') {
+    history.back();
+  }
+}
+
+async function loginClient() {
+  // login start
+  console.log('[measy] login start');
+
+  var sb = getSupa();
+  var btn = document.getElementById('btn-login');
+  var timeout = null;
+
+  // reset loading state — always
+  function resetBtn() {
+    if (btn) { btn.textContent = 'Accéder à mon rapport →'; btn.disabled = false; }
+    if (timeout) clearTimeout(timeout);
+  }
+
+  if (!sb) {
+    showLoginError('Service indisponible. Réessayez plus tard.');
+    return;
+  }
+
+  var username = document.getElementById('login-username').value.trim().toLowerCase();
+  var password = document.getElementById('login-password').value;
+  if (!username || !password) return;
+
+  if (btn) { btn.textContent = 'Connexion...'; btn.disabled = true; }
+  document.getElementById('login-error').style.display = 'none';
+
+  // anti-blocage : reset au bout de 10 secondes
+  timeout = setTimeout(function() {
+    resetBtn();
+    showLoginError('La connexion prend trop de temps. Réessayez.');
+    console.log('[measy] login timeout');
+  }, 10000);
+
+  try {
+    var email = username + '@measy.fr';
+    console.log('[measy] signIn attempt:', email);
+
+    var result = await sb.auth.signInWithPassword({ email: email, password: password });
+
+    if (result.error) {
+      // login failed
+      console.log('[measy] signIn failed:', result.error.message);
+      throw result.error;
+    }
+
+    // login success
+    var user = (result.data && result.data.user) ? result.data.user
+             : (result.data && result.data.session && result.data.session.user) ? result.data.session.user
+             : null;
+
+    console.log('[measy] signIn success, user:', user ? user.id : 'null');
+
+    if (!user || !user.id) {
+      throw new Error('Utilisateur introuvable après connexion.');
+    }
+
+    clearTimeout(timeout);
+    await loadClientData(user.id);
+
+  } catch(e) {
+    console.log('[measy] login error:', e.message);
+    showLoginError("Nom d'utilisateur ou mot de passe incorrect.");
+  } finally {
+    // reset loading state — toujours exécuté
+    resetBtn();
+    console.log('[measy] login finished');
+  }
+}
+
+function showLoginError(msg) {
+  var el = document.getElementById('login-error');
+  if (el) { el.textContent = msg; el.style.display = 'block'; }
+}
+
+async function loadClientData(userId) {
+  // load client data
+  console.log('[measy] loadClientData start, userId:', userId);
+  var sb = getSupa();
+  if (!sb) { showClientError('Service indisponible.'); return; }
+
+  try {
+    var [clientRes, produitsRes, evolutionRes, margesRes] = await Promise.all([
+      sb.from('clients').select('*').eq('id', userId).single(),
+      sb.from('produits').select('*').eq('client_id', userId),
+      sb.from('evolution').select('*').eq('client_id', userId),
+      sb.from('marges').select('*').eq('client_id', userId)
+    ]);
+
+    if (clientRes.error) {
+      console.log('[measy] clients error:', clientRes.error.message);
+      throw new Error('Impossible de charger votre profil : ' + clientRes.error.message);
+    }
+    if (!clientRes.data) {
+      throw new Error('Aucun rapport trouvé pour ce compte.');
+    }
+
+    if (produitsRes.error) console.warn('[measy] produits error:', produitsRes.error.message);
+    if (evolutionRes.error) console.warn('[measy] evolution error:', evolutionRes.error.message);
+    if (margesRes.error) console.warn('[measy] marges error:', margesRes.error.message);
+
+    var client = clientRes.data;
+    var produits = produitsRes.data || [];
+    var evolution = evolutionRes.data || [];
+    var marges = margesRes.data || [];
+
+    console.log('[measy] loadClientData success:', client.nom_restaurant);
+
+    // Ferme la modal
+    var modal = document.getElementById('modal-client');
+    if (modal) modal.style.display = 'none';
+    document.getElementById('login-error').style.display = 'none';
+
+    // open page — force l'affichage de la page client
+    console.log('[measy] open client page');
+    var pageCli = document.getElementById('page-client');
+    if (!pageCli) {
+      console.error('[measy] page-client introuvable dans le DOM !');
+      return;
+    }
+    pageCli.style.display = 'block';
+    window.scrollTo(0, 0);
+
+    // Pousse dans l'historique
+    try {
+      history.pushState({ page: 'page-client' }, '', window.location.pathname + '#client');
+    } catch(he) {
+      console.warn('[measy] history.pushState failed:', he);
+    }
+
+    // Remplit les données + ouvre onglet Économies par défaut
+    setTimeout(function() {
+      renderClientData(client, produits, evolution, marges);
+      var firstTab = document.querySelector('.ctab');
+      showClientPanel('eco', firstTab);
+    }, 100);
+
+  } catch(e) {
+    // loadClientData failed
+    console.log('[measy] loadClientData failed:', e.message);
+    showClientError(e.message || 'Erreur lors du chargement du rapport.');
+  }
+}
+
+function showClientError(msg) {
+  var page = document.getElementById('page-client');
+  if (!page) return;
+  page.style.display = 'block';
+  var existing = document.getElementById('client-error-msg');
+  if (!existing) {
+    var div = document.createElement('div');
+    div.id = 'client-error-msg';
+    div.style.cssText = "background:#FFF0F0;color:#E05252;padding:16px 24px;font-size:14px;font-weight:500;text-align:center;border-bottom:1px solid #FECACA;";
+    div.textContent = msg;
+    page.insertBefore(div, page.firstChild.nextSibling);
+  } else {
+    existing.textContent = msg;
+  }
+}
+
+/* tab/page transition + KPI counter */
+function showClientPanel(panel, el) {
+  var panels = ['eco','evo','marges','factures','compta'];
+
+  // Hide all panels
+  panels.forEach(function(p) {
+    var p2 = document.getElementById('cpanel-' + p);
+    if (p2) p2.style.display = 'none';
+  });
+
+  // Reset all tabs
+  document.querySelectorAll('.ctab').forEach(function(t) {
+    t.classList.remove('active-ctab');
+    t.style.color = '#888';
+    t.style.borderBottom = '2px solid transparent';
+    t.style.fontWeight = '500';
+  });
+
+  // Show target panel
+  var target = document.getElementById('cpanel-' + panel);
+  if (target) {
+    target.style.display = 'block';
+    target.style.opacity = '1';
+    target.style.transform = 'none';
+    // tab/page transition — no animation for dashboard (breaks charts)
+    if (panel !== 'compta') {
+      target.style.animation = 'none';
+      void target.offsetWidth;
+      target.style.animation = 'pageReveal 0.28s ease-out forwards';
+    } else {
+      target.style.animation = 'none';
+    }
+  }
+
+  // Set active tab
+  if (el) {
+    el.classList.add('active-ctab');
+    el.style.color = '#5B5FEF';
+    el.style.borderBottom = '2px solid #5B5FEF';
+    el.style.fontWeight = '700';
+  }
+
+  // Init charts if needed
+  if (panel === 'compta') {
+    // Delay chart init — canvas needs to be rendered first
+    setTimeout(function() {
+      if (typeof initDashboardCharts === 'function') {
+        window.scrollTo(0, 0);
+        initDashboardCharts();
+      }
+    }, 200);
+  }
+
+  // KPI counter — animate numbers
+  setTimeout(function() { animateKPICounters(panel); }, 150);
+}
+
+/* KPI counter — requestAnimationFrame */
+function animateKPICounters(panel) {
+  function animateNum(el, suffix) {
+    if (!el || el._animated) return;
+    var raw = el.textContent.replace(/[^0-9,.]/g, '').replace(',', '.');
+    var target = parseFloat(raw);
+    if (isNaN(target) || target === 0) return;
+    el._animated = true;
+    var start = null;
+    var duration = 900;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / duration, 1);
+      var ease = 1 - Math.pow(1 - p, 3);
+      var val = Math.round(ease * target);
+      el.textContent = val.toLocaleString('fr-FR') + ' ' + suffix;
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = target.toLocaleString('fr-FR') + ' ' + suffix;
+    }
+    requestAnimationFrame(step);
+  }
+  if (panel === 'eco') {
+    animateNum(document.getElementById('client-kpi-eco'), '€');
+    setTimeout(function() { animateNum(document.getElementById('client-kpi-mois'), '€'); }, 150);
+    setTimeout(function() { animateNum(document.getElementById('client-kpi-paye'), '€'); }, 300);
+  }
+}
+
+
+function renderClientData(client, produits, evolution, marges) {
+  var errEl = document.getElementById('client-error-msg');
+  if (errEl) errEl.remove();
+
+  // Fill header fields
+  var fields = {
+    'client-nom': client.nom_restaurant || '',
+    'client-nom-hero': client.nom_restaurant || '',
+    'client-periode': 'Données réelles · ' + (client.periode || ''),
+    'client-eco': (client.economies_total || 0) + ' €',
+    'client-eco-mois': '↗ ' + (client.economies_mois || 0) + ' € / mois',
+    'client-kpi-eco': (client.economies_total || 0) + ' €',
+    'client-kpi-mois': (client.economies_mois || 0) + ' €',
+    'client-kpi-paye': (client.total_paye || 0) + ' €',
+    'client-kpi-surcout': '+' + (client.surcout || 0) + '%'
+  };
+  Object.entries(fields).forEach(function(e) {
+    var el = document.getElementById(e[0]);
+    if (el) el.textContent = e[1];
+  });
+
+  // Table produits
+  var tbody = document.getElementById('tbody-produits');
+  if (tbody) {
+    if (!produits.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="padding:20px;text-align:center;color:#aaa;font-size:13px;">Aucun produit détecté.</td></tr>';
+    } else {
+      tbody.innerHTML = produits.map(function(p) {
+        return '<tr style="border-bottom:1px solid rgba(0,0,0,0.04);">' +
+          '<td style="padding:13px 16px;font-size:13px;font-weight:600;color:#111;">' + (p.nom||'') + '</td>' +
+          '<td style="padding:13px 16px;font-size:13px;color:#555;">' + (p.prix_paye||0) + ' €</td>' +
+          '<td style="padding:13px 16px;font-size:13px;color:#16A34A;font-weight:600;">' + (p.meilleur_prix||0) + ' €</td>' +
+          '<td style="padding:13px 16px;"><span style="background:#F0FDF4;color:#16A34A;font-weight:700;padding:4px 10px;border-radius:100px;font-size:12px;">💰 ' + (p.economie||0) + ' €</span></td>' +
+          '<td style="padding:13px 16px;"><span style="background:#F0F0F0;color:#333;font-size:11px;padding:3px 8px;border-radius:6px;font-weight:500;">' + (p.fournisseur||'') + '</span></td></tr>';
+      }).join('') +
+      '<tr style="background:#FAFAFA;"><td colspan="3" style="padding:13px 16px;font-size:12px;font-weight:700;color:#111;">TOTAL</td>' +
+      '<td style="padding:13px 16px;"><span style="background:#F0FDF4;color:#16A34A;font-weight:700;padding:4px 10px;border-radius:100px;font-size:13px;">💰 ' + (client.economies_total||0) + ' €</span></td><td></td></tr>';
+    }
+  }
+
+  // Table evolution
+  var tbodyEvo = document.getElementById('tbody-evolution');
+  if (tbodyEvo) {
+    if (!evolution.length) {
+      tbodyEvo.innerHTML = '<tr><td colspan="3" style="padding:20px;text-align:center;color:#aaa;font-size:13px;">Aucune évolution détectée.</td></tr>';
+    } else {
+      tbodyEvo.innerHTML = evolution.map(function(e) {
+        var isUp = e.evolution && e.evolution.startsWith('+');
+        return '<tr style="border-bottom:1px solid rgba(0,0,0,0.04)' + (isUp?';background:#FFF8F8':'') + '">' +
+          '<td style="padding:13px 16px;font-size:13px;font-weight:600;color:#111;">' + (e.nom||'') + '</td>' +
+          '<td style="padding:13px 16px;">' + (isUp
+            ? '<span style="background:#FDECEA;color:#E05252;font-weight:700;padding:4px 10px;border-radius:100px;font-size:12px;">↑ ' + e.evolution + '</span>'
+            : '<span style="background:#F0FDF4;color:#16A34A;font-weight:700;padding:4px 10px;border-radius:100px;font-size:12px;">↓ ' + e.evolution + '</span>') + '</td>' +
+          '<td style="padding:13px 16px;font-size:13px;color:' + (isUp?'#E05252':'#16A34A') + ';font-weight:600;">' + (e.impact||'') + '</td></tr>';
+      }).join('');
+    }
+  }
+
+  // Table marges
+  var tbodyM = document.getElementById('tbody-marges');
+  if (tbodyM) {
+    if (!marges.length) {
+      tbodyM.innerHTML = '<tr><td colspan="4" style="padding:20px;text-align:center;color:#aaa;font-size:13px;">Aucune marge renseignée.</td></tr>';
+    } else {
+      tbodyM.innerHTML = marges.map(function(m) {
+        var isOk = m.statut === 'ok';
+        return '<tr style="border-bottom:1px solid rgba(0,0,0,0.04);">' +
+          '<td style="padding:12px 16px;font-size:13px;font-weight:600;color:#111;">' + (m.nom||'') + '</td>' +
+          '<td style="padding:12px 16px;font-size:13px;color:#555;">' + (m.prix_vente||0) + ' €</td>' +
+          '<td style="padding:12px 16px;font-size:13px;color:' + (isOk?'#16A34A':'#C9922A') + ';font-weight:700;">' + (m.taux||0) + '%</td>' +
+          '<td style="padding:12px 16px;">' + (isOk
+            ? '<span style="background:#F0FDF4;color:#16A34A;font-size:11px;font-weight:600;padding:3px 10px;border-radius:100px;">✅ Bonne</span>'
+            : '<span style="background:#FBF3E3;color:#C9922A;font-size:11px;font-weight:600;padding:3px 10px;border-radius:100px;">⚠ Correcte</span>') + '</td></tr>';
+      }).join('');
+    }
+  }
+}
+
+async function logoutClient() {
+  // logout
+  console.log('[measy] logout start');
+  var sb = getSupa();
+  if (sb) {
+    try {
+      await sb.auth.signOut();
+      console.log('[measy] logout success');
+    } catch(e) {
+      console.warn('[measy] logout error:', e.message);
+    }
+  }
+  // Vide la page client
+  ['tbody-produits', 'tbody-evolution', 'tbody-marges'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.innerHTML = '';
+  });
+  var errEl = document.getElementById('client-error-msg');
+  if (errEl) errEl.remove();
+
+  // Retour accueil
+  var pageCli = document.getElementById('page-client');
+  if (pageCli) pageCli.style.display = 'none';
+  try { history.pushState({ page: 'home' }, '', window.location.pathname); } catch(e) {}
+  window.scrollTo(0, 0);
+
+  // Notification déconnexion
+  var notif = document.getElementById('logout-confirm');
+  if (notif) {
+    notif.style.display = 'flex';
+    setTimeout(function() { notif.style.display = 'none'; }, 3000);
+  }
+}
+</script>
+
+
+
+
+</body>
+</html>
